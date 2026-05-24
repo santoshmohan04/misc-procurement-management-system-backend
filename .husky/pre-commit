@@ -3,12 +3,20 @@
 
 echo "Hello! kid. I'm the Goofy 🐶 and I'm responsible for all your coding standards. Woof..."
 
-yarn format:check || (
-    echo "Woof... 🐶 You got caught.👻 Prettier Check failed. Run yarn format, add changes and try commit again.";
+run_script() {
+    if command -v yarn >/dev/null 2>&1; then
+        yarn "$1"
+    else
+        npm run "$1"
+    fi
+}
+
+run_script format:check || (
+    echo "Woof... 🐶 You got caught.👻 Prettier Check failed. Run format command, add changes and try commit again.";
     false;
 )
 
-yarn lint || (
+run_script lint || (
     echo "ESLint check failed. 😑 Please, adhere to coding standards. Make the required changes listed above and try again. Woof...";
     false;
 )
