@@ -1,39 +1,62 @@
-# procurement-management-backend
-This project is to create a web application backend for procurement management system.
+# Procurement Management System Backend
 
-## ✨Run Locally
+REST API backend for a **Procurement Management System** built with Node.js, Express.js, and MongoDB (Mongoose). It manages users, suppliers, product catalogs, purchase orders, delivery advice notes, payments, and dashboard analytics.
 
-Clone the project
+## Documentation
 
-```bash
-  git clone https://github.com/miyurugunarathna/procurement-management-system-backend.git
-```
+- [Codebase Overview](CODEBASE_OVERVIEW.md) — Endpoint reference, models, and technology summary
+- [Architecture & Flow](ARCHITECTURE.md) — System architecture, features, and UI-to-API-to-DB flows
 
-Install dependencies
+## Run Locally
 
-```bash
-  yarn install
-```
-
-Start the server
+Clone the project:
 
 ```bash
-  yarn dev
+git clone https://github.com/miyurugunarathna/procurement-management-system-backend.git
 ```
 
-Start testing
+Install dependencies:
 
 ```bash
-  yarn test
+yarn install
 ```
 
+Configure environment variables in `.env` (e.g. `PORT`, `MONGODB_URI`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `CLIENT_URL`, and `EMAIL_*` settings for password resets).
 
-## ✨Tech Used
+Start the development server:
 
-[Node.js](https://nodejs.org/en/)  
-[Express.js](https://expressjs.com/)  
+```bash
+yarn dev
+```
 
+Or run in production mode:
 
-## ✨License
+```bash
+yarn start
+```
 
-[GPL-3.0](LICENSE)
+Optional: seed sample data for UI testing:
+
+```bash
+yarn seed:ui
+```
+
+Run tests / lint / format checks:
+
+```bash
+yarn test
+yarn lint
+yarn format:check
+```
+
+## Tech Used
+
+- **Runtime & Framework:** [Node.js](https://nodejs.org/en/), [Express.js](https://expressjs.com/)
+- **Database:** MongoDB with Mongoose
+- **Auth & Security:** JWT (`jsonwebtoken`), `bcrypt`, `express-rate-limit`, `cors`
+- **Validation & Email:** `celebrate` / Joi, `nodemailer`
+- **Templating & Tooling:** Pug, Jest, Supertest, ESLint, Prettier, Husky
+
+## License
+
+[GPL-3.0](LICENCE)
