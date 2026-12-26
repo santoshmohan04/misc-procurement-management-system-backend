@@ -1,0 +1,281 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// Enums
+// ============================================================================
+
+enum Role {
+  SITE_MANAGER
+  PROCUREMENT
+  SENIOR
+  SUPPLIER
+}
+
+enum Department {
+  PROCUREMENT
+  MANAGEMENT
+  ONSITE
+  OTHER
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum FulfillmentStatus {
+  PLACED
+  PROCESSING
+  IN_PROGRESS
+  DELIVERED
+  CANCELLED
+}
+
+enum ItemAvailability {
+  PENDING
+  AVAILABLE
+  UNAVAILABLE
+}
+
+enum PaymentType {
+  BANK_TRANSFER
+  CARD
+  CASH
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+// ============================================================================
+// Models
+// ============================================================================
+
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  name         String     @db.VarChar(120)
+  nic          String     @db.VarChar(20)
+  email        String     @unique @db.VarChar(255)
+  mobile       String     @db.VarChar(32)
+  department   Department @default(ONSITE)
+  passwordHash String     @map("password_hash")
+  role         Role       @default(SITE_MANAGER)
+  siteName     String?    @map("site_name") @db.VarChar(120)
+  supplierId   String?    @map("supplier_id") @db.Uuid
+  deletedAt    DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  supplier            Supplier?            @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  managedOrders       Order[]              @relation("OrderManager")
+  deliveryAdvices     DeliveryAdvice[]     @relation("DeliveryAdviceManager")
+  payments            Payment[]            @relation("PaymentManager")
+  auditLogs           AuditLog[]           @relation("AuditActor")
+
+  @@index([role])
+  @@index([deletedAt])
+  @@map("users")
+}
+
+model RefreshToken {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  tokenHash         String    @unique @map("token_hash") @db.VarChar(128)
+  deviceInfo        String?   @map("device_info") @db.VarChar(255)
+  ipAddress         String?   @map("ip_address") @db.VarChar(64)
+  expiresAt         DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt         DateTime? @map("revoked_at") @db.Timestamptz(6)
+  replacedByTokenId String?   @map("replaced_by_token_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(128)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model Supplier {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String    @db.VarChar(150)
+  mobile    String    @db.VarChar(32)
+  email     String    @unique @db.VarChar(255)
+  company   String    @db.VarChar(150)
+  address   String
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  users           User[]
+  products        Product[]
+  orders          Order[]
+  deliveryAdvices DeliveryAdvice[]
+
+  @@index([deletedAt])
+  @@map("suppliers")
+}
+
+model Product {
+  id            String    @id @default(uuid()) @db.Uuid
+  itemName      String    @map("item_name") @db.VarChar(150)
+  title         String    @db.VarChar(200)
+  itemBrand     String    @map("item_brand") @db.VarChar(120)
+  imageUrl      String?   @map("image_url")
+  imageKey      String?   @map("image_key") @db.VarChar(255)
+  description   String
+  measuringUnit String    @map("measuring_unit") @db.VarChar(32)
+  availableQty  Int       @default(0) @map("available_qty")
+  price         Decimal   @db.Decimal(12, 2)
+  inStock       Boolean   @default(false) @map("in_stock")
+  supplierId    String    @map("supplier_id") @db.Uuid
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  supplier   Supplier    @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  orderItems OrderItem[]
+
+  @@unique([supplierId, itemName])
+  @@index([supplierId])
+  @@index([deletedAt])
+  @@map("products")
+}
+
+model Order {
+  id               String            @id @default(uuid()) @db.Uuid
+  orderNumber      String            @unique @map("order_number") @db.VarChar(64)
+  orderType        String            @map("order_type") @db.VarChar(64)
+  description      String
+  approval         ApprovalStatus    @default(PENDING)
+  status           FulfillmentStatus @default(PLACED)
+  requiredDate     DateTime          @map("required_date") @db.Timestamptz(6)
+  deliveryAddress  String            @map("delivery_address")
+  deliveredDate    DateTime?         @map("delivered_date") @db.Timestamptz(6)
+  rejectionNote    String?           @map("rejection_note")
+  isReceiptPrinted Boolean           @default(false) @map("is_receipt_printed")
+  managerId        String            @map("manager_id") @db.Uuid
+  supplierId       String            @map("supplier_id") @db.Uuid
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  manager         User             @relation("OrderManager", fields: [managerId], references: [id], onDelete: Restrict)
+  supplier        Supplier         @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  items           OrderItem[]
+  deliveryAdvices DeliveryAdvice[]
+  payments        Payment[]
+
+  @@index([managerId])
+  @@index([supplierId])
+  @@index([approval, status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                String           @id @default(uuid()) @db.Uuid
+  orderId           String           @map("order_id") @db.Uuid
+  productId         String           @map("product_id") @db.Uuid
+  unitPriceSnapshot Decimal          @map("unit_price_snapshot") @db.Decimal(12, 2)
+  qtyRequested      Int              @map("qty_requested")
+  qtyAvailable      Int              @default(0) @map("qty_available")
+  qtyDelivered      Int              @default(0) @map("qty_delivered")
+  availability      ItemAvailability @default(PENDING)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, productId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+model DeliveryAdvice {
+  id            String   @id @default(uuid()) @db.Uuid
+  orderId       String   @map("order_id") @db.Uuid
+  supplierId    String   @map("supplier_id") @db.Uuid
+  managerId     String   @map("manager_id") @db.Uuid
+  deliveryItems String   @map("delivery_items")
+  deliveredDate DateTime @map("delivered_date") @db.Timestamptz(6)
+  quantity      Int
+  description   String
+  unitPrice     Decimal  @map("unit_price") @db.Decimal(12, 2)
+  total         Decimal  @db.Decimal(12, 2)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  manager  User     @relation("DeliveryAdviceManager", fields: [managerId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, description])
+  @@index([supplierId])
+  @@index([managerId])
+  @@map("delivery_advices")
+}
+
+model Payment {
+  id            String        @id @default(uuid()) @db.Uuid
+  paymentName   String        @unique @map("payment_name") @db.VarChar(180)
+  paymentType   PaymentType   @map("payment_type")
+  paymentAmount Decimal       @map("payment_amount") @db.Decimal(12, 2)
+  paymentStatus PaymentStatus @default(PENDING) @map("payment_status")
+  managerId     String        @map("manager_id") @db.Uuid
+  orderId       String?       @map("order_id") @db.Uuid
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  manager User   @relation("PaymentManager", fields: [managerId], references: [id], onDelete: Restrict)
+  order   Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([managerId])
+  @@index([orderId])
+  @@index([paymentStatus])
+  @@map("payments")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String   @db.VarChar(80)
+  entityType String   @map("entity_type") @db.VarChar(64)
+  entityId   String?  @map("entity_id") @db.Uuid
+  metadata   Json?
+  ipAddress  String?  @map("ip_address") @db.VarChar(64)
+  requestId  String?  @map("request_id") @db.VarChar(64)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
