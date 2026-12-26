@@ -68,9 +68,15 @@ export class OrdersService {
 
       const productMap = new Map(products.map((p) => [p.id, p]));
       for (const item of data.items) {
-        if (!productMap.has(item.productId)) {
+        const product = productMap.get(item.productId);
+        if (!product) {
           throw new BadRequestException(
             `Product ${item.productId} not found or deleted.`,
+          );
+        }
+        if (product.availableQty < item.qtyRequested) {
+          throw new BadRequestException(
+            `Insufficient stock for product ${product.title}: requested ${item.qtyRequested}, available ${product.availableQty}.`,
           );
         }
       }
@@ -249,6 +255,26 @@ export class OrdersService {
     requestId?: string,
   ) {
     const existing = await this.findOne(id, user);
+
+    if (
+      data.status &&
+      existing.status === FulfillmentStatus.CANCELLED &&
+      data.status !== FulfillmentStatus.CANCELLED
+    ) {
+      throw new BadRequestException(
+        "Cannot transition a CANCELLED order to another fulfillment status.",
+      );
+    }
+
+    if (
+      data.status &&
+      existing.status === FulfillmentStatus.DELIVERED &&
+      data.status === FulfillmentStatus.PLACED
+    ) {
+      throw new BadRequestException(
+        "Cannot revert a DELIVERED order back to PLACED.",
+      );
+    }
 
     const updated = await this.prisma.$transaction(async (tx) => {
       if (data.items) {

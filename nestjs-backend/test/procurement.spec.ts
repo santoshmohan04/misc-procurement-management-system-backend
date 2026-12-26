@@ -92,6 +92,7 @@ describe("Core Procurement Modules", () => {
         {
           id: productId,
           title: "Portland Cement 50kg",
+          availableQty: 100,
           price: new Prisma.Decimal("1250.00"),
           deletedAt: null,
         },
