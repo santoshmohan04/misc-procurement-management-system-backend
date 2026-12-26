@@ -1,0 +1,56 @@
+import { z } from "zod";
+
+export const envSchema = z.object({
+  NODE_ENV: z
+    .enum(["development", "test", "production"])
+    .default("development"),
+  PORT: z.coerce.number().int().positive().default(5000),
+  APP_VERSION: z.string().min(1).default("2.0.0"),
+  LOG_LEVEL: z
+    .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
+    .default("info"),
+
+  CORS_ORIGINS: z.string().default("http://localhost:3000"),
+
+  DATABASE_URL: z
+    .string()
+    .url()
+    .default("postgresql://pms:pms_secret@localhost:5432/pms_db"),
+
+  MINIO_ENDPOINT: z.string().url().default("http://localhost:9000"),
+  MINIO_ACCESS_KEY: z.string().min(1).default("minioadmin"),
+  MINIO_SECRET_KEY: z.string().min(1).default("minioadmin"),
+  MINIO_BUCKET: z.string().min(1).default("pms-assets"),
+
+  SMTP_HOST: z.string().min(1).default("localhost"),
+  SMTP_PORT: z.coerce.number().int().positive().default(1025),
+  MAILPIT_HTTP_URL: z.string().url().default("http://localhost:8025"),
+
+  THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
+  THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
+  IDEMPOTENCY_TTL_MS: z.coerce.number().int().positive().default(86_400_000),
+});
+
+export type EnvConfig = z.infer<typeof envSchema>;
+
+export function validateEnv(config: Record<string, unknown>): EnvConfig {
+  const parsed = envSchema.safeParse(config);
+  if (!parsed.success) {
+    const formatted = parsed.error.issues
+      .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+      .join("; ");
+    throw new Error(`Invalid environment configuration: ${formatted}`);
+  }
+  return parsed.data;
+}
+
+export function parseCorsOrigins(rawOrigins: string): string[] | boolean {
+  const trimmed = rawOrigins.trim();
+  if (trimmed === "*") {
+    return true;
+  }
+  return trimmed
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+}

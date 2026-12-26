@@ -1,0 +1,36 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Non-throwing Terminus health check for DB, storage, and mail",
+        "tags": ["Health"]
+      }
+    }
+  },
+  "info": {
+    "title": "Procurement Management System API",
+    "description": "NestJS 12 ESM REST API for procurement workflows, suppliers, orders, deliveries, and payments.",
+    "version": "2.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {}
+  }
+}
