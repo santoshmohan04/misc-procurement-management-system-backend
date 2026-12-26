@@ -3,6 +3,7 @@ import { ConfigService } from "@nestjs/config";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import type { EnvConfig } from "../config/env.js";
+import { PrismaService } from "./prisma.service.js";
 import { schema } from "./schema.js";
 
 export const PG_POOL = Symbol("PG_POOL");
@@ -30,8 +31,9 @@ export type DrizzleDatabase = NodePgDatabase<typeof schema>;
       inject: [PG_POOL],
       useFactory: (pool: Pool): DrizzleDatabase => drizzle(pool, { schema }),
     },
+    PrismaService,
   ],
-  exports: [PG_POOL, DRIZZLE_DB],
+  exports: [PG_POOL, DRIZZLE_DB, PrismaService],
 })
 export class DatabaseModule implements OnModuleDestroy {
   constructor(@Inject(PG_POOL) private readonly pool: Pool) {}

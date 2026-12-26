@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import { ConfigService } from "@nestjs/config";
@@ -48,6 +49,8 @@ async function bootstrap(): Promise<void> {
       },
     },
   });
+
+  await app.register(cookie);
 
   await app.register(cors, {
     origin: allowedOrigins,

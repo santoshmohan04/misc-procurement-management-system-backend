@@ -13,11 +13,13 @@ import {
 } from "@nestjs/terminus";
 import { SkipThrottle } from "@nestjs/throttler";
 import type { Pool } from "pg";
+import { Public } from "../auth/decorators/public.decorator.js";
 import { RawResponse } from "../common/decorators/raw-response.decorator.js";
 import type { EnvConfig } from "../config/env.js";
 import { PG_POOL } from "../database/database.module.js";
 
 @ApiTags("Health")
+@Public()
 @SkipThrottle()
 @Controller("health")
 export class HealthController {

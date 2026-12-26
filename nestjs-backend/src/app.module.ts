@@ -3,6 +3,9 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { LoggerModule } from "nestjs-pino";
+import { AuthModule } from "./auth/auth.module.js";
+import { JwtAuthGuard } from "./auth/guards/jwt-auth.guard.js";
+import { RolesGuard } from "./auth/guards/roles.guard.js";
 import { AllExceptionsFilter } from "./common/filters/all-exceptions.filter.js";
 import { IdempotencyInterceptor } from "./common/interceptors/idempotency.interceptor.js";
 import { ResponseInterceptor } from "./common/interceptors/response.interceptor.js";
@@ -44,11 +47,14 @@ import { SystemModule } from "./system/system.module.js";
       ],
     }),
     DatabaseModule,
+    AuthModule,
     HealthModule,
     SystemModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_INTERCEPTOR, useClass: ResponseInterceptor },
     { provide: APP_INTERCEPTOR, useClass: IdempotencyInterceptor },

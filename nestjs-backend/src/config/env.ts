@@ -29,6 +29,23 @@ export const envSchema = z.object({
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
   IDEMPOTENCY_TTL_MS: z.coerce.number().int().positive().default(86_400_000),
+
+  JWT_ACCESS_SECRET: z
+    .string()
+    .min(16)
+    .default("dev-access-secret-change-in-production"),
+  JWT_ACCESS_TTL: z.string().default("15m"),
+  JWT_REFRESH_SECRET: z
+    .string()
+    .min(16)
+    .default("dev-refresh-secret-change-in-production"),
+  JWT_REFRESH_TTL_DAYS: z.coerce.number().int().min(7).max(30).default(14),
+  COOKIE_SECURE: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  CLIENT_URL: z.string().url().default("http://localhost:3000"),
+  EMAIL_FROM: z.string().email().default("noreply@pms.local"),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

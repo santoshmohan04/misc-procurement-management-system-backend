@@ -1,10 +1,12 @@
 import { Controller, Get, Header, Inject } from "@nestjs/common";
 import { ApiExcludeController } from "@nestjs/swagger";
 import { SkipThrottle } from "@nestjs/throttler";
+import { Public } from "../auth/decorators/public.decorator.js";
 import { RawResponse } from "../common/decorators/raw-response.decorator.js";
 import { SystemService } from "./system.service.js";
 
 @ApiExcludeController()
+@Public()
 @SkipThrottle()
 @Controller()
 export class SystemController {
