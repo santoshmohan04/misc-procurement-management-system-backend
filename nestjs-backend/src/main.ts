@@ -8,6 +8,7 @@ import {
   FastifyAdapter,
   type NestFastifyApplication,
 } from "@nestjs/platform-fastify";
+import { WsAdapter } from "@nestjs/platform-ws";
 import { apiReference } from "@scalar/nestjs-api-reference";
 import { Logger } from "nestjs-pino";
 import { AppModule } from "./app.module.js";
@@ -29,6 +30,7 @@ async function bootstrap(): Promise<void> {
   );
 
   app.useLogger(app.get(Logger));
+  app.useWebSocketAdapter(new WsAdapter(app));
   app.enableShutdownHooks();
 
   const config = app.get<ConfigService<EnvConfig, true>>(ConfigService);

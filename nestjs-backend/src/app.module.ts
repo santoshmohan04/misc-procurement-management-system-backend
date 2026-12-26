@@ -10,9 +10,17 @@ import { AllExceptionsFilter } from "./common/filters/all-exceptions.filter.js";
 import { IdempotencyInterceptor } from "./common/interceptors/idempotency.interceptor.js";
 import { ResponseInterceptor } from "./common/interceptors/response.interceptor.js";
 import { type EnvConfig, validateEnv } from "./config/env.js";
+import { DashboardModule } from "./dashboard/dashboard.module.js";
 import { DatabaseModule } from "./database/database.module.js";
+import { DeliveryAdvicesModule } from "./delivery-advices/delivery-advices.module.js";
 import { HealthModule } from "./health/health.module.js";
+import { NotificationsModule } from "./notifications/notifications.module.js";
+import { OrdersModule } from "./orders/orders.module.js";
+import { PaymentsModule } from "./payments/payments.module.js";
+import { ProductsModule } from "./products/products.module.js";
+import { SuppliersModule } from "./suppliers/suppliers.module.js";
 import { SystemModule } from "./system/system.module.js";
+import { UploadsModule } from "./uploads/uploads.module.js";
 
 @Module({
   imports: [
@@ -47,7 +55,15 @@ import { SystemModule } from "./system/system.module.js";
       ],
     }),
     DatabaseModule,
+    NotificationsModule,
     AuthModule,
+    UploadsModule,
+    SuppliersModule,
+    ProductsModule,
+    OrdersModule,
+    DeliveryAdvicesModule,
+    PaymentsModule,
+    DashboardModule,
     HealthModule,
     SystemModule,
   ],

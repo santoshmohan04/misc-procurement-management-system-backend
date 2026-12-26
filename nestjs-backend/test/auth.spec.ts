@@ -6,6 +6,7 @@ import {
   FastifyAdapter,
   type NestFastifyApplication,
 } from "@nestjs/platform-fastify";
+import { WsAdapter } from "@nestjs/platform-ws";
 import { Department, Role } from "@prisma/client";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { AppModule } from "../src/app.module.js";
@@ -193,6 +194,7 @@ describe("AuthModule & RBAC Guards", () => {
     app = moduleRef.createNestApplication<NestFastifyApplication>(
       new FastifyAdapter(),
     );
+    app.useWebSocketAdapter(new WsAdapter(app));
     await app.register(cookie);
     await app.init();
     await app.getHttpAdapter().getInstance().ready();

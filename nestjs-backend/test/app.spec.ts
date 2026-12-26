@@ -8,6 +8,7 @@ import {
   FastifyAdapter,
   type NestFastifyApplication,
 } from "@nestjs/platform-fastify";
+import { WsAdapter } from "@nestjs/platform-ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../src/app.module.js";
 import { parseCorsOrigins, validateEnv } from "../src/config/env.js";
@@ -34,6 +35,7 @@ describe("NestJS 12 ESM Backend Scaffold", () => {
     app = moduleRef.createNestApplication<NestFastifyApplication>(
       new FastifyAdapter(),
     );
+    app.useWebSocketAdapter(new WsAdapter(app));
     await app.init();
     await app.getHttpAdapter().getInstance().ready();
   });
