@@ -1,0 +1,3 @@
+unit: payments
+bindings: [{type: route-declaration, name: payment-router, source_loc: "migration-reference/routes/payment.route.js:13", target: paymentRouter, must_appear_in_target: true, notes: "Nest plural route and UUID IDs"}]
+runtime_config: []

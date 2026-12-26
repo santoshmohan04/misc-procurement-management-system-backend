@@ -1,0 +1,19 @@
+modules:
+  - name: identity
+    kind: store
+    source_loc: "migration-reference/models/user.model.js:5"
+    used_by_units: [auth, suppliers, products, orders, delivery-advices, payments, dashboard]
+    fields: [{name: user, type: User}, {name: supplier, type: Supplier|string}]
+    god_class: false
+    split_candidate: false
+    migration_strategy: wrap
+    notes: "Legacy user supplier is a string; Nest uses supplierId UUID and ownership guards."
+  - name: order-model
+    kind: store
+    source_loc: "migration-reference/models/order.model.js:5"
+    used_by_units: [orders, delivery-advices, dashboard]
+    fields: [{name: items, type: "array"}, {name: manager, type: ObjectId}, {name: supplier, type: ObjectId}]
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Both Express order surfaces use this model; OrderNew is only a stub."

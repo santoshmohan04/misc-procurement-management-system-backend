@@ -56,7 +56,7 @@ export class HealthController {
     const check = this.indicator.check("database");
     try {
       await this.pool.query("SELECT 1");
-      return check.up({ engine: "postgresql-17" });
+      return check.up({ engine: "postgresql-18" });
     } catch (err) {
       return check.down({
         message: err instanceof Error ? err.message : "DB connection failed",

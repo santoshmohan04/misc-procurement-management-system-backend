@@ -1,0 +1,3 @@
+unit: suppliers
+bindings: [{type: route-declaration, name: supplier-router, source_loc: "migration-reference/routes/supplier.route.js:17", target: supplierRouter, must_appear_in_target: true, notes: "plural Nest route and UUID IDs"}]
+runtime_config: []

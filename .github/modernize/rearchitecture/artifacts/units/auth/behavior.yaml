@@ -1,0 +1,5 @@
+unit: auth
+side_effects: [{source_loc: "migration-reference/services/user.service.js:43", effect: "stores refresh token and hashes passwords; Nest rotates session tokens", must_preserve: true}]
+branches: [{source_loc: "nestjs-backend/src/auth/auth.service.ts:52", condition: "registration role is supplied", behavior: "Nest rejects role; legacy accepted it", must_preserve: true}]
+error_paths: [{source_loc: "migration-reference/services/user.service.js:107", trigger: "invalid reset token", outcome: "400 invalid or expired", contract: "legacy string error", must_preserve: true}]
+concurrency: {model: async, tx_boundary: {source_loc: "nestjs-backend/src/auth/auth.service.ts:227", scope: "refresh token rotation", isolation: default, must_preserve: true}}

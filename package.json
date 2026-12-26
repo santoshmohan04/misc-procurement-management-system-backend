@@ -1,50 +1,24 @@
 {
-  "name": "children-cloud-backend",
-  "version": "1.0.0",
-  "description": "This project is to create a web application backend for daycare centers to facilitate and manage their daily work.",
-  "main": "app.js",
-  "type": "module",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon server.js",
-    "seed:ui": "node utils/seedUiData.js",
-    "test": "jest --setupFiles dotenv/config",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "prepare": "husky install"
-  },
-  "jest": {
-    "transform": {
-      "^.+\\.[t|j]sx?$": "babel-jest"
-    }
-  },
+  "name": "misc-procurement-management-system-repository",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Repository entry point for the active NestJS procurement backend; legacy Express is retained under migration-reference.",
   "license": "GPL-3.0",
-  "dependencies": {
-    "bcrypt": "^5.0.1",
-    "celebrate": "^15.0.1",
-    "cors": "^2.8.5",
-    "dotenv": "^16.0.0",
-    "express": "^4.17.3",
-    "express-rate-limit": "7.5.0",
-    "jsonwebtoken": "^8.5.1",
-    "mongoose": "^6.2.9",
-    "nodemailer": "^8.0.7",
-    "pug": "^3.0.2"
-  },
-  "devDependencies": {
-    "@babel/core": "^7.17.9",
-    "babel-jest": "^27.5.1",
-    "eslint": "^8.12.0",
-    "eslint-config-airbnb-base": "^15.0.0",
-    "eslint-config-prettier": "^8.5.0",
-    "eslint-plugin-import": "^2.25.4",
-    "eslint-plugin-prettier": "^4.0.0",
-    "husky": "^7.0.0",
-    "jest": "^27.5.1",
-    "nodemon": "^2.0.15",
-    "prettier": "^2.6.2",
-    "supertest": "^6.2.2"
+  "scripts": {
+    "postinstall": "npm --prefix nestjs-backend install",
+    "start": "npm --prefix nestjs-backend start",
+    "dev": "npm --prefix nestjs-backend run dev",
+    "build": "npm --prefix nestjs-backend run build",
+    "test": "npm --prefix nestjs-backend test",
+    "test:watch": "npm --prefix nestjs-backend run test:watch",
+    "lint": "npm --prefix nestjs-backend run lint",
+    "format": "npm --prefix nestjs-backend run format",
+    "format:check": "npm --prefix nestjs-backend run format:check",
+    "prisma:generate": "npm --prefix nestjs-backend run prisma:generate",
+    "prisma:validate": "npm --prefix nestjs-backend run prisma:validate",
+    "prisma:seed": "npm --prefix nestjs-backend run prisma:seed",
+    "openapi:export": "npm --prefix nestjs-backend run openapi:export",
+    "clients:generate": "npm --prefix nestjs-backend run clients:generate",
+    "migrate:mongo": "npm --prefix nestjs-backend run migrate:mongo --"
   }
 }

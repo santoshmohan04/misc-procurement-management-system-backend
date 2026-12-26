@@ -1,0 +1,5 @@
+unit: system
+side_effects: [{source_loc: "migration-reference/app.js:33", effect: "serves legacy HTML landing page", must_preserve: true}]
+branches: [{source_loc: "nestjs-backend/src/main.ts:62", condition: "NODE_ENV is production", behavior: "Nest disables /docs and /openapi.json", must_preserve: true}]
+error_paths: [{source_loc: "nestjs-backend/src/health/health.controller.ts:49", trigger: "dependency unavailable", outcome: "health returns 200 with down status", contract: "Terminus result", must_preserve: true}]
+concurrency: {model: async, tx_boundary: {source_loc: "nestjs-backend/src/system/system.service.ts:189", scope: "read-only pool query, no transaction", isolation: default, must_preserve: false}}

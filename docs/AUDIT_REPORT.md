@@ -1,6 +1,9 @@
 # Architecture & Security Audit Report — `misc-procurement-management-system-backend`
 
-> **Audit Mode:** Crosschecked against `d:\Misc Projects\misc-procurement-management-system-backend` (Express/MongoDB legacy root + `nestjs-backend/` NestJS 12 ESM migration) after applying pre-deployment security and integrity fixes.  
+> Historical reference only. The active backend is `nestjs-backend/`; legacy paths are relative to `migration-reference/`. See [migration readiness](MIGRATION_READINESS.md) for current decisions and validation.
+
+
+> **Audit Mode:** Crosschecked against `migration-reference` (Express/MongoDB legacy root + `nestjs-backend/` NestJS 12 ESM migration) after applying pre-deployment security and integrity fixes.  
 > **Note:** Live PostgreSQL 17, MinIO, Mailpit, and MongoDB container execution was not run in this session and is marked `[UNVERIFIED]`.
 
 ---
@@ -97,7 +100,7 @@ nestjs-backend/
 
 ### Leftover Legacy Artifacts
 
-- **Repository Root (`d:\Misc Projects\misc-procurement-management-system-backend\`):** The legacy Express 4 + Mongoose 6 + Pug + `celebrate`/Joi application (`app.js`, `server.js`, `routes/`, `controllers/`, `services/`, `repository/`, `models/` including unused `bill.model.js` and `terms.model.js`) intentionally remains at the root alongside `nestjs-backend/` until cutover.
+- **Repository Root (`migration-reference/`):** The legacy Express 4 + Mongoose 6 + Pug + `celebrate`/Joi application (`app.js`, `server.js`, `routes/`, `controllers/`, `services/`, `repository/`, `models/` including unused `bill.model.js` and `terms.model.js`) intentionally remains at the root alongside `nestjs-backend/` until cutover.
 - **Inside `nestjs-backend/`:** Zero Express, Mongoose, `celebrate`, `50mb` base64, `Bill`, `Term`, or Drizzle schema artifacts remain. `PrismaService` is the sole ORM.
 
 ---

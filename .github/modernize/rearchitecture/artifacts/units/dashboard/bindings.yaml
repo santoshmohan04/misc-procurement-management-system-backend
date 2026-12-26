@@ -1,0 +1,3 @@
+unit: dashboard
+bindings: [{type: route-declaration, name: dashboard-router, source_loc: "migration-reference/routes/dashboard.route.js:7", target: dashboardRouter, must_appear_in_target: true, notes: "Nest permits supplier role"}]
+runtime_config: []

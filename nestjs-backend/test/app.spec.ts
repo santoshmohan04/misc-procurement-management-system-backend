@@ -16,11 +16,15 @@ import { PG_POOL } from "../src/database/database.module.js";
 
 describe("NestJS 12 ESM Backend Scaffold", () => {
   let app: NestFastifyApplication;
+  let databaseAvailable = false;
 
   beforeAll(async () => {
     const mockPool = {
       query: async () => {
-        throw new Error("DB not running in unit test");
+        if (!databaseAvailable) {
+          throw new Error("DB not running in unit test");
+        }
+        return { rows: [] };
       },
       end: async () => undefined,
     };
@@ -72,6 +76,7 @@ describe("NestJS 12 ESM Backend Scaffold", () => {
     expect(res.statusCode).toBe(200);
     expect(res.headers["content-type"]).toContain("text/html");
     expect(res.body).toContain("Procurement Management System API");
+    expect(res.body).toContain("PostgreSQL 18 (Prisma)");
     expect(res.body).toContain("/docs");
     expect(res.body).toContain("/health");
     expect(res.body).toContain("/changelog");
@@ -82,6 +87,7 @@ describe("NestJS 12 ESM Backend Scaffold", () => {
     const changelog = await app.inject({ method: "GET", url: "/changelog" });
     expect(changelog.statusCode).toBe(200);
     expect(changelog.body).toContain("Changelog");
+    expect(changelog.body).toContain("PostgreSQL 18 (Prisma");
 
     const authGuide = await app.inject({ method: "GET", url: "/auth-guide" });
     expect(authGuide.statusCode).toBe(200);
@@ -99,6 +105,14 @@ describe("NestJS 12 ESM Backend Scaffold", () => {
     expect(body.details).toHaveProperty("database");
     expect(body.details).toHaveProperty("storage");
     expect(body.details).toHaveProperty("mail");
+
+    databaseAvailable = true;
+    try {
+      const connected = await app.inject({ method: "GET", url: "/health" });
+      expect(connected.json().details.database.engine).toBe("postgresql-18");
+    } finally {
+      databaseAvailable = false;
+    }
   });
 
   it("AllExceptionsFilter returns standard error envelope on 404", async () => {

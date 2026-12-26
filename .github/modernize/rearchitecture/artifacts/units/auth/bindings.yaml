@@ -1,0 +1,3 @@
+unit: auth
+bindings: [{type: route-declaration, name: user-router, source_loc: "migration-reference/routes/user.route.js:15", target: userRouter, must_appear_in_target: true, notes: "Auth URL changes are recorded in parity"}]
+runtime_config: [{key: JWT_SECRET, source_loc: "migration-reference/services/user.service.js:43", source: env, default_value: null, must_appear_in_target: true, notes: "Nest uses JWT_ACCESS_SECRET and JWT_REFRESH_SECRET"}]

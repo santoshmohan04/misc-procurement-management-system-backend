@@ -1,5 +1,8 @@
 # Codebase Overview — Procurement Management System Backend
 
+> Historical reference only. The active backend is `nestjs-backend/`; legacy paths are relative to `migration-reference/`. See [migration readiness](MIGRATION_READINESS.md) for current decisions and validation.
+
+
 ## 📦 Repository Overview
 
 **Name:** `misc-procurement-management-system-backend` (`package.json` name: `children-cloud-backend`)  
@@ -68,7 +71,7 @@ Request → Rate Limiter → Route → (celebrate validation) → (authenticate 
 
 - **Database:** MongoDB (connection URI from `process.env.MONGODB_URI`).
 - **ODM:** Mongoose (`^6.2.9`).
-- Connection is established once at startup via `connect()` in [dbConnect.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/utils/dbConnect.js).
+- Connection is established once at startup via `connect()` in [dbConnect.js](../migration-reference/utils/dbConnect.js).
 - A `disconnect()` helper is available for teardown.
 
 ---

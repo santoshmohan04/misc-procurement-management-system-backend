@@ -1,0 +1,17 @@
+contracts:
+  - name: legacy-api
+    unit: global
+    type: rest
+    stability: must_preserve
+    source_loc: "migration-reference/app.js:30"
+    contract: {method: "HTTP", path: "/api and /api/v1", request: "legacy DTOs", response: "{status,data,message}", error: "string or {success:false,message}", auth: "Bearer JWT"}
+    target_contract: {method: "HTTP /api/v1", notes: "Nest envelope {statusCode,data,message,requestId,timestamp}; route/field mappings are in docs/API_PARITY_MATRIX.md"}
+    semantic_divergence: [{field: id, issue: "Mongo ObjectId vs UUID", source_loc: "migration-reference/models/order.model.js:12"}]
+  - name: migration-data
+    unit: orders
+    type: file
+    stability: must_preserve
+    source_loc: "nestjs-backend/scripts/migrate-mongo-to-postgres.ts:364"
+    contract: {method: "ETL", path: "orders and ordernews", request: "Mongo documents", response: "ID map and reconciliation report", error: "warnings and process exit failure", auth: "operator configuration"}
+    target_contract: {method: "Mongo -> Prisma", notes: "No live data modification in Phase 0; dry-run is not an actual PostgreSQL reconciliation"}
+    semantic_divergence: [{field: order.items, issue: "qty/available/deliveredQuantity vs qtyRequested/availability/qtyDelivered", source_loc: "nestjs-backend/scripts/migrate-mongo-to-postgres.ts:452"}]

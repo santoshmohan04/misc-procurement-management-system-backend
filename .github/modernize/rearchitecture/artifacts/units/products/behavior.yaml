@@ -1,0 +1,5 @@
+unit: products
+side_effects: [{source_loc: "migration-reference/services/product.service.js:10", effect: "stores a string product image and supplier ID", must_preserve: true}]
+branches: [{source_loc: "nestjs-backend/src/products/products.service.ts:38", condition: "SUPPLIER creates product", behavior: "Nest forces linked supplier ID; legacy derives req.user.supplier", must_preserve: true}]
+error_paths: [{source_loc: "nestjs-backend/src/products/products.service.ts:131", trigger: "missing product", outcome: "404", contract: "Nest error envelope", must_preserve: true}]
+concurrency: {model: async, tx_boundary: {source_loc: "nestjs-backend/src/orders/orders.service.ts:62", scope: "order creation decrements stock transactionally", isolation: default, must_preserve: true}}

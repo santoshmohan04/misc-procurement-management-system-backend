@@ -1,0 +1,23 @@
+seams:
+  - id: "migration-reference/app.js:30"
+    description: "Archived Express reference and active Nest backend coexist; no runtime bridge."
+    source: declared
+    cut_between: {migrated_side: system, frozen_side: auth}
+    protocol_shift: null
+    frozen_side_rule: "Legacy business source remains untouched during Phase 0 and is not an active runtime."
+    bridge_points: []
+  - id: "nestjs-backend/scripts/migrate-mongo-to-postgres.ts:364"
+    description: "MongoDB migration is a separate operator workflow."
+    source: inferred
+    cut_between: {migrated_side: orders, frozen_side: products}
+    protocol_shift: {from: mongodb, to: postgresql}
+    frozen_side_rule: "Do not modify live data; this phase inventories only."
+    bridge_points:
+      - at: "Mongo order item -> Prisma order item"
+        from_form: "Mongo {productId,qty,available,deliveredQuantity}"
+        to_form: "Prisma {productId,qtyRequested,availability,qtyDelivered}"
+        mapping_rule: "Map IDs via deterministic UUID mapping; map qty to qtyRequested, available enum, and deliveredQuantity to qtyDelivered."
+        edge_cases: ["Unresolved products are skipped; preflight must identify them.", "Legacy base64 images are not transferred by the current script."]
+        idempotency_retry: "Upsert using order/product compound key; verify duplicate order signatures before a live run."
+        fallback: "Stop and report unresolved data; do not silently write missing relationships."
+        must_preserve: true

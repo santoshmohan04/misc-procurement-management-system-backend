@@ -1,61 +1,64 @@
 # Procurement Management System Backend
 
-REST API backend for a **Procurement Management System** built with Node.js, Express.js, and MongoDB (Mongoose). It manages users, suppliers, product catalogs, purchase orders, delivery advice notes, payments, and dashboard analytics.
+**Active backend: [`nestjs-backend/`](nestjs-backend/)**. It runs Node.js,
+NestJS 12 (ESM), Fastify and TypeScript with PostgreSQL **18** and Prisma.
+The Express/Mongoose application is retained only as a migration reference;
+it is not the active backend or a runtime dependency.
+
+## Develop and run
+
+Use Node.js 24 (the dependency set supports Node 20.19+, 22.12+ or 24+;
+the checkout was validated with Node 24) and npm. Start a PostgreSQL 18
+instance independently (native installation or an already-provisioned service).
+Docker/Compose is not required or used by this project workflow.
+
+```bash
+npm install
+cd nestjs-backend
+cp .env.example .env
+npm run prisma:generate
+npm run dev
+```
+
+On PowerShell use `Copy-Item .env.example .env` instead of `cp`.
+Set `DATABASE_URL` for your own PostgreSQL 18 instance in
+`nestjs-backend/.env`; never commit it. For a disposable development database
+only, review/apply the schema and indexes using the
+[Prisma guide](nestjs-backend/prisma/README.md). Do not apply migrations or
+seed data to a shared/production database without approval.
+
+The default port is `5000`: `http://localhost:5000/`.
+`GET /health` checks PostgreSQL, MinIO and Mailpit; only PostgreSQL is
+needed for core database-backed routes. Uploads need an S3-compatible
+service (MinIO is a local option); email needs SMTP (Mailpit is a local option).
+`/docs` and `/openapi.json` are available outside production.
+
+```bash
+cd nestjs-backend
+npm run build
+npm start
+npm run lint
+npm test
+npm run prisma:validate
+```
+
+The root `npm run dev`, `npm run build`, `npm run lint`, `npm test` and
+`npm run prisma:validate` also delegate to the active backend. The root npm
+package is only a convenience wrapper with no application dependencies;
+the active lockfile and application scripts live under `nestjs-backend/`.
 
 ## Documentation
 
-- [Codebase Overview](CODEBASE_OVERVIEW.md) — Endpoint reference, models, and technology summary
-- [Architecture & Flow](ARCHITECTURE.md) — System architecture, features, and UI-to-API-to-DB flows
+- [Repository structure and cleanup](docs/REPOSITORY_STRUCTURE.md)
+- [Legacy API inventory](docs/LEGACY_API_INVENTORY.md)
+- [API parity matrix](docs/API_PARITY_MATRIX.md)
+- [Legacy functionality gaps](docs/LEGACY_FUNCTIONALITY_GAPS.md)
+- [Migration readiness and validation](docs/MIGRATION_READINESS.md)
+- [Client generation](nestjs-backend/docs/CLIENT_GENERATION.md)
 
-## Run Locally
-
-Clone the project:
-
-```bash
-git clone https://github.com/miyurugunarathna/procurement-management-system-backend.git
-```
-
-Install dependencies:
-
-```bash
-yarn install
-```
-
-Configure environment variables in `.env` (e.g. `PORT`, `MONGODB_URI`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `CLIENT_URL`, and `EMAIL_*` settings for password resets).
-
-Start the development server:
-
-```bash
-yarn dev
-```
-
-Or run in production mode:
-
-```bash
-yarn start
-```
-
-Optional: seed sample data for UI testing:
-
-```bash
-yarn seed:ui
-```
-
-Run tests / lint / format checks:
-
-```bash
-yarn test
-yarn lint
-yarn format:check
-```
-
-## Tech Used
-
-- **Runtime & Framework:** [Node.js](https://nodejs.org/en/), [Express.js](https://expressjs.com/)
-- **Database:** MongoDB with Mongoose
-- **Auth & Security:** JWT (`jsonwebtoken`), `bcrypt`, `express-rate-limit`, `cors`
-- **Validation & Email:** `celebrate` / Joi, `nodemailer`
-- **Templating & Tooling:** Pug, Jest, Supertest, ESLint, Prettier, Husky
+Historical material is retained as evidence, not as active instructions:
+[architecture](docs/ARCHITECTURE.md), [codebase overview](docs/CODEBASE_OVERVIEW.md)
+and [audit report](docs/AUDIT_REPORT.md).
 
 ## License
 

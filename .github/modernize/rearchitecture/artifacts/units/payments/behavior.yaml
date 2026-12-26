@@ -1,0 +1,5 @@
+unit: payments
+side_effects: [{source_loc: "migration-reference/services/payment.service.js:11", effect: "stores payment name/type/amount/status and current manager", must_preserve: true}]
+branches: [{source_loc: "nestjs-backend/src/payments/payments.service.ts:120", condition: "status changes", behavior: "Nest emits notification and audit log", must_preserve: true}]
+error_paths: [{source_loc: "nestjs-backend/src/payments/payments.service.ts:110", trigger: "payment missing", outcome: "404", contract: "Nest error envelope", must_preserve: true}]
+concurrency: {model: async, tx_boundary: {source_loc: "nestjs-backend/src/payments/payments.service.ts:26", scope: "payment plus audit log", isolation: default, must_preserve: true}}

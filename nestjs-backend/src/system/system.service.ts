@@ -44,7 +44,7 @@ export class SystemService {
 <body>
   <main class="card">
     <h1>Procurement Management System API</h1>
-    <p class="sub">NestJS 12 ESM · Fastify · PostgreSQL 17 (Drizzle)</p>
+    <p class="sub">NestJS 12 ESM · Fastify · PostgreSQL 18 (Prisma)</p>
     <section class="grid">
       <div class="metric">
         <div class="label">Version</div>
@@ -102,7 +102,7 @@ export class SystemService {
       <li>Scaffolded ESM NestJS 12 backend on Fastify with strict Helmet &amp; env-driven CORS.</li>
       <li>Added Zod environment validation, structured logging (<code>nestjs-pino</code>), and rate limiting (<code>@nestjs/throttler</code>).</li>
       <li>Added global <code>ResponseInterceptor</code>, <code>AllExceptionsFilter</code>, and <code>IdempotencyInterceptor</code>.</li>
-      <li>Added non-throwing Terminus <code>/health</code> checks for PostgreSQL 17 (Drizzle), MinIO, and Mailpit.</li>
+      <li>Added non-throwing Terminus <code>/health</code> checks for PostgreSQL 18 (Prisma; pg for connectivity), MinIO, and Mailpit.</li>
       <li>Added OpenAPI 3 specification at <code>/openapi.json</code> and Scalar UI at <code>/docs</code>.</li>
     </ul>
     <h2>v1.0.0 — Legacy Express + MongoDB Backend</h2>

@@ -1,0 +1,3 @@
+unit: orders
+commit: false
+candidate_splits: [{id: "migration-reference/routes/delivery.route.js:15", drivers: [concern_split, lifecycle_split], rationale: "The two historic order surfaces share data but differ in authorization, search and bulk update semantics.", source_slice: {file: migration-reference/routes/delivery.route.js, lines: [15, 45]}}]

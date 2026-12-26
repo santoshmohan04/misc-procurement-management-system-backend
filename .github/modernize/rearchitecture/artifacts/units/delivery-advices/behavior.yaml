@@ -1,0 +1,5 @@
+unit: delivery-advices
+side_effects: [{source_loc: "migration-reference/services/deliveryAdvice.service.js:10", effect: "stores supplied quantity, unit price and total", must_preserve: true}]
+branches: [{source_loc: "nestjs-backend/src/delivery-advices/delivery-advices.service.ts:42", condition: "supplier/manager IDs omitted", behavior: "Nest derives IDs from order; legacy trusts provided values", must_preserve: true}]
+error_paths: [{source_loc: "nestjs-backend/src/delivery-advices/delivery-advices.service.ts:35", trigger: "order not found", outcome: "400", contract: "Nest error envelope", must_preserve: true}]
+concurrency: {model: async, tx_boundary: {source_loc: "migration-reference/repository/deliveryAdvice.repository.js:1", scope: "no explicit transaction", isolation: default, must_preserve: false}}

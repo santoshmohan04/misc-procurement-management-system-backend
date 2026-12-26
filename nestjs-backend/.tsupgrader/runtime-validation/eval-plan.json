@@ -1,0 +1,67 @@
+{
+  "projectType": "server",
+  "setup": [
+    { "command": "npm", "args": ["ci"], "timeoutSeconds": 600 }
+  ],
+  "assertions": [
+    {
+      "name": "typescript-build",
+      "kind": "process",
+      "command": "npm",
+      "args": ["run", "build"],
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 180
+    },
+    {
+      "name": "lint",
+      "kind": "process",
+      "command": "npm",
+      "args": ["run", "lint"],
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 120
+    },
+    {
+      "name": "tests-pass",
+      "kind": "process",
+      "command": "npm",
+      "args": ["test"],
+      "verificationMethod": "test-results",
+      "expected": "0",
+      "timeoutSeconds": 300
+    },
+    {
+      "name": "prisma-validate",
+      "kind": "process",
+      "command": "npm",
+      "args": ["run", "prisma:validate"],
+      "env": {
+        "DATABASE_URL": "postgresql://pms:pms_secret@localhost:5432/pms_db"
+      },
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 120
+    },
+    {
+      "name": "server-home",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": ["start"],
+      "url": "http://localhost:5000/",
+      "verificationMethod": "output-contains",
+      "expected": "Procurement Management System API",
+      "timeoutSeconds": 120
+    },
+    {
+      "name": "server-health",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": ["start"],
+      "url": "http://localhost:5000/health",
+      "verificationMethod": "http-status",
+      "expected": "200",
+      "timeoutSeconds": 120
+    }
+  ]
+}

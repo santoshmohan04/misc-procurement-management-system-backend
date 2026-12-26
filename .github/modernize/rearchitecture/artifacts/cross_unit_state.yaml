@@ -1,0 +1,28 @@
+flows:
+  - name: authenticated-identity
+    medium: jwt-claim
+    key: _id/sub
+    writer: {unit: auth, source_loc: "migration-reference/services/user.service.js:43"}
+    reader: {unit: orders, source_loc: "migration-reference/controllers/delivery.controller.js:16"}
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "Legacy _id vs Nest sub must map to the same authenticated user."
+  - name: supplier-ownership
+    medium: database
+    key: supplier/supplierId
+    writer: {unit: suppliers, source_loc: "migration-reference/models/supplier.model.js:5"}
+    reader: {unit: products, source_loc: "migration-reference/controllers/product.controller.js:13"}
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "Supplier ID references must resolve; seeded placeholder labels are not IDs."
+  - name: order-payment-dashboard
+    medium: database
+    key: order and payment aggregates
+    writer: {unit: payments, source_loc: "migration-reference/models/payment.model.js:5"}
+    reader: {unit: dashboard, source_loc: "migration-reference/repository/dashboard.repository.js:13"}
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "Legacy aggregate is global; Nest scoping differs by role."

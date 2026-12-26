@@ -1,5 +1,8 @@
 # Project Architecture, Features & End-to-End Flow
 
+> Historical reference only. The active backend is `nestjs-backend/`; legacy paths are relative to `migration-reference/`. See [migration readiness](MIGRATION_READINESS.md) for current decisions and validation.
+
+
 This document describes the current architecture, features, functionalities, and end-to-end data flows (UI → API → Database) of `misc-procurement-management-system-backend` to support onboarding and technical decision-making.
 
 ---
@@ -40,14 +43,14 @@ Express App (app.js)
 
 ### Key Runtime & Mounting Details
 
-- **Dual API Prefix:** [app.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/app.js) mounts `apiRouter` and `apiLimiter` on both `/api` and `/api/v1`.
+- **Dual API Prefix:** [app.js](../migration-reference/app.js) mounts `apiRouter` and `apiLimiter` on both `/api` and `/api/v1`.
 - **Rate Limiting:** `express-rate-limit` restricts each IP to `100` requests per `15` minutes across `/api` and `/api/v1`.
 - **Payload Limit:** Body parsing allows up to `50mb` (to accommodate base64-encoded product images).
-- **Response Envelope:** Successful responses use [success.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/utils/success.js):
+- **Response Envelope:** Successful responses use [success.js](../migration-reference/utils/success.js):
   ```json
   { "status": 200, "data": {}, "message": "..." }
   ```
-- **Error Handling:** Services throw [AppError](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/utils/appError.js) with `{ message, status }`. Controllers catch errors and respond with `err.status` and `err.message` (some auth controllers return `{ success: false, message }`).
+- **Error Handling:** Services throw [AppError](../migration-reference/utils/appError.js) with `{ message, status }`. Controllers catch errors and respond with `err.status` and `err.message` (some auth controllers return `{ success: false, message }`).
 
 ---
 
@@ -62,7 +65,7 @@ Express App (app.js)
 
 ### 2.2 Role-Based Access Control (RBAC)
 
-Implemented in [auth.middleware.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/middleware/auth.middleware.js):
+Implemented in [auth.middleware.js](../migration-reference/middleware/auth.middleware.js):
 
 - **`authenticate`**: Extracts `Bearer <token>`, verifies with `JWT_SECRET`, loads the `User` (excluding `password`) into `req.user`, or returns `401 Unauthorized`.
 - **`authorizeRoles(...roles)`**: Checks `req.user.role` against allowed roles (`SITE_MANAGER`, `PROCUREMENT`, `SENIOR`, `SUPPLIER`), returning `403 Forbidden` if unauthorized.
@@ -82,8 +85,8 @@ Implemented in [auth.middleware.js](file:///d:/Misc%20Projects/misc-procurement-
 
 ### 2.4 Data Seeding & Health Check
 
-- **Health Check (`GET /`):** Renders [index.pug](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/views/index.pug) ("All systems up and running.").
-- **Seeding Scripts:** [seedUser.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/utils/seedUser.js) creates a test `SITE_MANAGER` (`admin@test.com`); [seedUiData.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/utils/seedUiData.js) (`yarn seed:ui`) populates sample users across all 4 roles, suppliers, products, orders, delivery advices, and payments.
+- **Health Check (`GET /`):** Renders [index.pug](../migration-reference/views/index.pug) ("All systems up and running.").
+- **Seeding Scripts:** [seedUser.js](../migration-reference/utils/seedUser.js) creates a test `SITE_MANAGER` (`admin@test.com`); [seedUiData.js](../migration-reference/utils/seedUiData.js) (`yarn seed:ui`) populates sample users across all 4 roles, suppliers, products, orders, delivery advices, and payments.
 
 ---
 
@@ -138,11 +141,11 @@ flowchart LR
 ### 3.3 Concrete Request Trace: Paginated Order Search (`GET /api/orderNew`)
 
 1. **UI:** Sends `GET /api/orderNew?page=1&limit=10&search=cement` with `Authorization: Bearer <token>`.
-2. **Express & Rate Limiter ([app.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/app.js)):** Checks IP rate limit (`100` req / `15` min) and routes `/api/orderNew` to [delivery.route.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/routes/delivery.route.js).
-3. **Auth & RBAC ([auth.middleware.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/middleware/auth.middleware.js)):** `authenticate` verifies the JWT and populates `req.user`; `authorizeRoles` confirms `req.user.role` is one of `SITE_MANAGER`, `SENIOR`, or `PROCUREMENT`.
-4. **Controller ([delivery.controller.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/controllers/delivery.controller.js)):** Clamps `page` (`>= 1`) and `limit` (`1..100`), extracts `search`, and calls `getNewOrdersService`.
-5. **Service ([delivery.service.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/services/delivery.service.js)):** Delegates to `getNewOrders` in the repository.
-6. **Repository ([delivery.repository.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/repository/delivery.repository.js)):** Sanitizes `search`, builds `{ $text: { $search } }` query against `Order`'s text index (`description`, `orderType`, `deliveryAddress`), runs `Order.find(query).populate("manager").populate("supplier").skip().limit()` in parallel with `Order.countDocuments(query)`, and returns `{ orders, total, page, limit, pages }`.
+2. **Express & Rate Limiter ([app.js](../migration-reference/app.js)):** Checks IP rate limit (`100` req / `15` min) and routes `/api/orderNew` to [delivery.route.js](../migration-reference/routes/delivery.route.js).
+3. **Auth & RBAC ([auth.middleware.js](../migration-reference/middleware/auth.middleware.js)):** `authenticate` verifies the JWT and populates `req.user`; `authorizeRoles` confirms `req.user.role` is one of `SITE_MANAGER`, `SENIOR`, or `PROCUREMENT`.
+4. **Controller ([delivery.controller.js](../migration-reference/controllers/delivery.controller.js)):** Clamps `page` (`>= 1`) and `limit` (`1..100`), extracts `search`, and calls `getNewOrdersService`.
+5. **Service ([delivery.service.js](../migration-reference/services/delivery.service.js)):** Delegates to `getNewOrders` in the repository.
+6. **Repository ([delivery.repository.js](../migration-reference/repository/delivery.repository.js)):** Sanitizes `search`, builds `{ $text: { $search } }` query against `Order`'s text index (`description`, `orderType`, `deliveryAddress`), runs `Order.find(query).populate("manager").populate("supplier").skip().limit()` in parallel with `Order.countDocuments(query)`, and returns `{ orders, total, page, limit, pages }`.
 7. **Response:** Controller wraps the result in `Success(result, "Successfully orders fetched.")` and sends HTTP `200` JSON to the UI.
 
 ---
@@ -153,7 +156,7 @@ When planning refactors, new features, or frontend integration, keep these curre
 
 1. **Duplicate Order Endpoints (`/api/order` vs `/api/orderNew`):** Both now operate on the same `Order` Mongoose model. `/api/order` has Joi validation (`celebrate`) but lacks pagination, search, role filtering, and bulk updates; `/api/orderNew` has those features but no Joi validation. Consolidating or adding validation to `/api/orderNew` is a natural next step.
 2. **Inconsistent Validation & Error Shapes:** `celebrate`/Joi is only wired on `/user` (signup/login), `/supplier`, and `/order`. Other routes accept unvalidated `req.body`. Error responses also vary between plain strings and `{ success: false, message }` objects.
-3. **Password Reset Fields on `UserSchema`:** `forgotPasswordSrv` and `resetPasswordSrv` read/write `resetPasswordToken` and `resetPasswordExpires`, which are not currently declared in [user.model.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/models/user.model.js) (Mongoose strict mode drops undeclared fields unless added to the schema).
+3. **Password Reset Fields on `UserSchema`:** `forgotPasswordSrv` and `resetPasswordSrv` read/write `resetPasswordToken` and `resetPasswordExpires`, which are not currently declared in [user.model.js](../migration-reference/models/user.model.js) (Mongoose strict mode drops undeclared fields unless added to the schema).
 4. **String IDs vs `ObjectId` Refs:** `Order` uses `ObjectId` refs (`User`, `Supplier`, `Product`), whereas `DeliveryAdvice`, `Product`, and `Payment` store `supplierID`, `managerID`, and `orderID` as plain `String`s.
-5. **Unused Legacy Files:** [bill.model.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/models/bill.model.js), [terms.model.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/models/terms.model.js), [bill.repository.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/repository/bill.repository.js), and [terms.repository.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/repository/terms.repository.js) are leftovers from `children-cloud-backend` and are not used by any route or service.
-6. **Duplicate Middleware & Empty Test Suites:** `app.use(express.json())` is registered twice in [app.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/app.js) (once without and once with `{ limit: "50mb" }`). The `test/` directories currently contain only `.gitkeep` placeholders.
+5. **Unused Legacy Files:** [bill.model.js](../migration-reference/models/bill.model.js), [terms.model.js](../migration-reference/models/terms.model.js), [bill.repository.js](../migration-reference/repository/bill.repository.js), and [terms.repository.js](../migration-reference/repository/terms.repository.js) are leftovers from `children-cloud-backend` and are not used by any route or service.
+6. **Duplicate Middleware & Empty Test Suites:** `app.use(express.json())` is registered twice in [app.js](../migration-reference/app.js) (once without and once with `{ limit: "50mb" }`). The `test/` directories currently contain only `.gitkeep` placeholders.

@@ -1,0 +1,5 @@
+unit: orders
+side_effects: [{source_loc: "migration-reference/services/order.service.js:11", effect: "old order creation overwrites supplier with current user ID; OrderNew instead sets manager", must_preserve: true}]
+branches: [{source_loc: "nestjs-backend/src/orders/orders.service.ts:430", condition: "cancelled/delivered transition", behavior: "Nest rejects invalid transitions; legacy did not guard these", must_preserve: true}]
+error_paths: [{source_loc: "nestjs-backend/src/orders/orders.service.ts:83", trigger: "insufficient stock", outcome: "400", contract: "Nest error envelope", must_preserve: true}]
+concurrency: {model: async, tx_boundary: {source_loc: "nestjs-backend/src/orders/orders.service.ts:62", scope: "stock decrement, order, items and audit log", isolation: default, must_preserve: true}}

@@ -1,0 +1,3 @@
+unit: delivery-advices
+bindings: [{type: route-declaration, name: delivery-advice-router, source_loc: "migration-reference/routes/deliveryAdvice.route.js:13", target: deliveryAdviceRouter, must_appear_in_target: true, notes: "Nest kebab-case URL and UUID IDs"}]
+runtime_config: []

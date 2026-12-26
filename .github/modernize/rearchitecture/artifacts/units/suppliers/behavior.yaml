@@ -1,0 +1,5 @@
+unit: suppliers
+side_effects: [{source_loc: "migration-reference/repository/supplier.repository.js:1", effect: "CRUD for supplier profile", must_preserve: true}]
+branches: [{source_loc: "nestjs-backend/src/suppliers/suppliers.controller.ts:89", condition: "SUPPLIER reads a supplier ID", behavior: "Nest checks ownership; legacy permits any authenticated user", must_preserve: true}]
+error_paths: [{source_loc: "nestjs-backend/src/suppliers/suppliers.service.ts:79", trigger: "missing supplier", outcome: "Nest 404; legacy findById can return null", contract: "Nest error envelope vs legacy success with null", must_preserve: true}]
+concurrency: {model: async, tx_boundary: {source_loc: "migration-reference/repository/supplier.repository.js:1", scope: "no explicit transaction", isolation: default, must_preserve: false}}

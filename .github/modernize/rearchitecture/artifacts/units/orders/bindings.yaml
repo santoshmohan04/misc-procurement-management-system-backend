@@ -1,0 +1,3 @@
+unit: orders
+bindings: [{type: route-declaration, name: order-routers, source_loc: "migration-reference/routes/delivery.route.js:15", target: orderNewRouter, must_appear_in_target: true, notes: "Both routers target one Mongo model"}]
+runtime_config: []

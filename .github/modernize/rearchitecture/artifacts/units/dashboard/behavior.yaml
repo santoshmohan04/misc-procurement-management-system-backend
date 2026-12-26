@@ -1,0 +1,5 @@
+unit: dashboard
+side_effects: [{source_loc: "migration-reference/repository/dashboard.repository.js:6", effect: "read-only order/payment aggregate; no writes", must_preserve: true}]
+branches: [{source_loc: "nestjs-backend/src/dashboard/dashboard.service.ts:11", condition: "authenticated role", behavior: "Nest scopes SITE_MANAGER and SUPPLIER; legacy returns global totals", must_preserve: true}]
+error_paths: [{source_loc: "migration-reference/repository/dashboard.repository.js:36", trigger: "aggregation failure", outcome: "500", contract: "legacy error string", must_preserve: true}]
+concurrency: {model: async, tx_boundary: {source_loc: "migration-reference/repository/dashboard.repository.js:6", scope: "parallel reads, no explicit transaction", isolation: default, must_preserve: false}}

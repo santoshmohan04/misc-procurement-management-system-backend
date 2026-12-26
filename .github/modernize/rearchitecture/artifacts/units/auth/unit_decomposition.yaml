@@ -1,0 +1,3 @@
+unit: auth
+commit: false
+candidate_splits: [{id: "migration-reference/services/user.service.js:65", drivers: [concern_split], rationale: "Account administration and session/token recovery have distinct authorization and lifecycle contracts.", source_slice: {file: migration-reference/services/user.service.js, lines: [65, 181]}}]

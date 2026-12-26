@@ -1,5 +1,5 @@
 -- ============================================================================
--- PostgreSQL 17 Full-Text & Trigram (pg_trgm) Search Indexes
+-- PostgreSQL 18 Full-Text & Trigram (pg_trgm) Search Indexes
 -- ============================================================================
 -- Prisma does not natively express GIN + gin_trgm_ops or generated tsvector
 -- indexes in schema.prisma. Apply this file inside a custom migration:
