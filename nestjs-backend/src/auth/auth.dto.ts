@@ -3,16 +3,21 @@ import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Department, Role } from "@prisma/client";
 import { z } from "zod";
 
-export const RegisterSchema = z.object({
-  name: z.string().min(2).max(120),
-  nic: z.string().min(5).max(20),
-  email: z.string().email().max(255),
-  mobile: z.string().min(7).max(32),
-  department: z.nativeEnum(Department).default(Department.ONSITE),
-  password: z.string().min(8).max(128),
-  role: z.nativeEnum(Role).default(Role.SITE_MANAGER),
-  siteName: z.string().max(120).optional(),
-  supplierId: z.string().uuid().optional(),
+export const RegisterSchema = z
+  .object({
+    name: z.string().min(2).max(120),
+    nic: z.string().min(5).max(20),
+    email: z.string().email().max(255),
+    mobile: z.string().min(7).max(32),
+    department: z.nativeEnum(Department).default(Department.ONSITE),
+    password: z.string().min(8).max(128),
+    siteName: z.string().max(120).optional(),
+  })
+  .strict();
+
+export const AssignRoleSchema = z.object({
+  role: z.nativeEnum(Role),
+  supplierId: z.string().uuid().nullable().optional(),
 });
 
 export const LoginSchema = z.object({
@@ -74,14 +79,16 @@ export class RegisterDto {
   @ApiProperty({ example: "StrongPass@123" })
   password!: string;
 
-  @ApiPropertyOptional({ enum: Role, default: Role.SITE_MANAGER })
-  role?: Role;
-
   @ApiPropertyOptional({ example: "Colombo Site A" })
   siteName?: string;
+}
 
-  @ApiPropertyOptional({ format: "uuid" })
-  supplierId?: string;
+export class AssignRoleDto {
+  @ApiProperty({ enum: Role })
+  role!: Role;
+
+  @ApiPropertyOptional({ format: "uuid", nullable: true })
+  supplierId?: string | null;
 }
 
 export class LoginDto {

@@ -59,18 +59,21 @@ async function bootstrap(): Promise<void> {
     credentials: true,
   });
 
-  const openApiDoc = buildOpenApiDocument(app, version);
-  const fastify = app.getHttpAdapter().getInstance();
+  const isProd = config.get("NODE_ENV", { infer: true }) === "production";
+  if (!isProd) {
+    const openApiDoc = buildOpenApiDocument(app, version);
+    const fastify = app.getHttpAdapter().getInstance();
 
-  fastify.get("/openapi.json", async () => openApiDoc);
+    fastify.get("/openapi.json", async () => openApiDoc);
 
-  app.use(
-    "/docs",
-    apiReference({
-      content: openApiDoc,
-      withFastify: true,
-    }),
-  );
+    app.use(
+      "/docs",
+      apiReference({
+        content: openApiDoc,
+        withFastify: true,
+      }),
+    );
+  }
 
   await app.listen(port, "0.0.0.0");
 }

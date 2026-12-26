@@ -42,6 +42,7 @@ describe("OrdersService (unit)", () => {
             deletedAt: null,
           },
         ],
+        updateMany: async () => ({ count: 0 }),
       },
       order: { create: createOrderSpy },
       $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
@@ -94,5 +95,35 @@ describe("OrdersService (unit)", () => {
         managerUser,
       ),
     ).rejects.toThrow(BadRequestException);
+  });
+
+  it("rejects bulkUpdate when any order has an invalid transition", async () => {
+    const orderId = randomUUID();
+    const updateManySpy = vi.fn();
+    const mockPrisma = {
+      order: {
+        findMany: async () => [
+          {
+            id: orderId,
+            status: FulfillmentStatus.CANCELLED,
+            approval: ApprovalStatus.REJECTED,
+          },
+        ],
+        updateMany: updateManySpy,
+      },
+      $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
+        fn(mockPrisma),
+    } as unknown as PrismaService;
+
+    const service = new OrdersService(mockPrisma, mockNotifications);
+
+    await expect(
+      service.bulkUpdate(
+        [orderId],
+        { status: FulfillmentStatus.DELIVERED },
+        managerUser,
+      ),
+    ).rejects.toThrow(BadRequestException);
+    expect(updateManySpy).not.toHaveBeenCalled();
   });
 });

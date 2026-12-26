@@ -208,9 +208,16 @@ export class PaymentsService {
   }
 
   private csvEscape(value: string): string {
-    if (value.includes(",") || value.includes('"') || value.includes("\n")) {
-      return `"${value.replaceAll('"', '""')}"`;
+    const formulaPrefix = /^[=+\-@\t\r]/;
+    const sanitized = formulaPrefix.test(value) ? `'${value}` : value;
+    if (
+      sanitized.includes(",") ||
+      sanitized.includes('"') ||
+      sanitized.includes("\n") ||
+      sanitized.includes("\r")
+    ) {
+      return `"${sanitized.replaceAll('"', '""')}"`;
     }
-    return value;
+    return sanitized;
   }
 }

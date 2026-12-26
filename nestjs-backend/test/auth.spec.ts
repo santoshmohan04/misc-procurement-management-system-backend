@@ -89,6 +89,24 @@ function createInMemoryPrismaMock() {
         }
         return user;
       },
+      update: async ({
+        where,
+        data,
+        select,
+      }: {
+        where: { id: string };
+        data: Partial<MockUser>;
+        select?: Record<string, boolean>;
+      }) => {
+        const user = users.find((u) => u.id === where.id);
+        if (user) Object.assign(user, data);
+        if (user && select) {
+          return Object.fromEntries(
+            Object.entries(user).filter(([k]) => select[k]),
+          );
+        }
+        return user;
+      },
     },
     refreshToken: {
       create: async ({ data }: { data: Partial<MockRefreshToken> }) => {
@@ -208,7 +226,21 @@ describe("AuthModule & RBAC Guards", () => {
     await app.close();
   });
 
-  it("registers with argon2, logs in (mobile), rotates refresh token, and detects reuse", async () => {
+  it("registers as SITE_MANAGER, rejects self-assigned role, and rotates refresh tokens", async () => {
+    const escalatedRes = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/register",
+      payload: {
+        name: "Attacker",
+        nic: "991234567V",
+        email: "attacker@example.com",
+        mobile: "0771234567",
+        role: "SENIOR",
+        password: "StrongPassword@123",
+      },
+    });
+    expect(escalatedRes.statusCode).toBe(400);
+
     const regRes = await app.inject({
       method: "POST",
       url: "/api/v1/auth/register",
@@ -218,13 +250,14 @@ describe("AuthModule & RBAC Guards", () => {
         email: "alice@example.com",
         mobile: "0771234567",
         department: "PROCUREMENT",
-        role: "PROCUREMENT",
         password: "StrongPassword@123",
       },
     });
     expect(regRes.statusCode).toBe(201);
     const regBody = regRes.json();
     expect(regBody.data.email).toBe("alice@example.com");
+    expect(regBody.data.role).toBe("SITE_MANAGER");
+    expect(regBody.data.supplierId).toBeNull();
     expect(regBody.data.passwordHash).toBeUndefined();
 
     // Mobile login
@@ -353,7 +386,7 @@ describe("AuthModule & RBAC Guards", () => {
     const ownSupplierId = randomUUID();
     const otherSupplierId = randomUUID();
 
-    await app.inject({
+    const regSup = await app.inject({
       method: "POST",
       url: "/api/v1/auth/register",
       payload: {
@@ -362,11 +395,19 @@ describe("AuthModule & RBAC Guards", () => {
         email: "sup@example.com",
         mobile: "0771234569",
         department: "OTHER",
-        role: "SUPPLIER",
-        supplierId: ownSupplierId,
         password: "StrongPassword@123",
       },
     });
+    const supUserId = regSup.json().data.id as string;
+
+    // Assign SUPPLIER role & supplierId directly in mock store to test ownership guard
+    const storedSup = await mockPrisma.user.findUnique({
+      where: { id: supUserId },
+    });
+    if (storedSup) {
+      storedSup.role = Role.SUPPLIER;
+      storedSup.supplierId = ownSupplierId;
+    }
 
     const loginRes = await app.inject({
       method: "POST",
@@ -408,5 +449,75 @@ describe("AuthModule & RBAC Guards", () => {
     });
     expect(logoutAllRes.statusCode).toBe(200);
     expect(logoutAllRes.json().data.revokedCount).toBe(1);
+  });
+
+  it("restricts PATCH /api/v1/auth/users/:id/role to SENIOR/PROCUREMENT", async () => {
+    const regTarget = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/register",
+      payload: {
+        name: "Target User",
+        nic: "991234570V",
+        email: "target@example.com",
+        mobile: "0771234570",
+        password: "StrongPassword@123",
+      },
+    });
+    const targetId = regTarget.json().data.id as string;
+
+    const regCaller = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/register",
+      payload: {
+        name: "Caller User",
+        nic: "991234571V",
+        email: "caller@example.com",
+        mobile: "0771234571",
+        password: "StrongPassword@123",
+      },
+    });
+    const callerId = regCaller.json().data.id as string;
+
+    // Login as default SITE_MANAGER -> 403 Forbidden
+    const mgrLogin = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/login",
+      headers: { "x-client-platform": "mobile" },
+      payload: { email: "caller@example.com", password: "StrongPassword@123" },
+    });
+    const mgrToken = mgrLogin.json().data.accessToken as string;
+
+    const forbiddenRes = await app.inject({
+      method: "PATCH",
+      url: `/api/v1/auth/users/${targetId}/role`,
+      headers: { authorization: `Bearer ${mgrToken}` },
+      payload: { role: "SENIOR" },
+    });
+    expect(forbiddenRes.statusCode).toBe(403);
+
+    // Promote caller to PROCUREMENT in mock store -> 200 OK
+    const callerUser = await mockPrisma.user.findUnique({
+      where: { id: callerId },
+    });
+    if (callerUser) callerUser.role = Role.PROCUREMENT;
+
+    const procLogin = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/login",
+      headers: { "x-client-platform": "mobile" },
+      payload: { email: "caller@example.com", password: "StrongPassword@123" },
+    });
+    const procToken = procLogin.json().data.accessToken as string;
+    const assignedSupplierId = randomUUID();
+
+    const okRes = await app.inject({
+      method: "PATCH",
+      url: `/api/v1/auth/users/${targetId}/role`,
+      headers: { authorization: `Bearer ${procToken}` },
+      payload: { role: "SUPPLIER", supplierId: assignedSupplierId },
+    });
+    expect(okRes.statusCode).toBe(200);
+    expect(okRes.json().data.role).toBe("SUPPLIER");
+    expect(okRes.json().data.supplierId).toBe(assignedSupplierId);
   });
 });

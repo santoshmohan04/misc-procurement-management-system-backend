@@ -178,8 +178,8 @@ describe("App E2E (Supertest)", () => {
     expect(openApiRes.body.openapi).toBe("3.0.0");
     expect(openApiRes.body.paths).toHaveProperty("/api/v1/auth/login");
 
-    // 2. Register SUPPLIER and PROCUREMENT users
-    await request(server)
+    // 2. Register users (defaults to SITE_MANAGER); promote one to PROCUREMENT and one to SUPPLIER
+    const supReg = await request(server)
       .post("/api/v1/auth/register")
       .send({
         name: "Supplier E2E",
@@ -187,12 +187,11 @@ describe("App E2E (Supertest)", () => {
         email: "e2e.sup@example.com",
         mobile: "0770000001",
         department: Department.OTHER,
-        role: Role.SUPPLIER,
         password: "Password@123",
       })
       .expect(201);
 
-    await request(server)
+    const procReg = await request(server)
       .post("/api/v1/auth/register")
       .send({
         name: "Proc E2E",
@@ -200,10 +199,14 @@ describe("App E2E (Supertest)", () => {
         email: "e2e.proc@example.com",
         mobile: "0770000002",
         department: Department.PROCUREMENT,
-        role: Role.PROCUREMENT,
         password: "Password@123",
       })
       .expect(201);
+
+    const supUser = users.find((u) => u.id === supReg.body.data.id)!;
+    supUser.role = Role.SUPPLIER;
+    const procUser = users.find((u) => u.id === procReg.body.data.id)!;
+    procUser.role = Role.PROCUREMENT;
 
     // 3. Mobile login + Bearer refresh
     const mobileLogin = await request(server)

@@ -74,7 +74,17 @@ export class OrdersService {
             `Product ${item.productId} not found or deleted.`,
           );
         }
-        if (product.availableQty < item.qtyRequested) {
+        const decremented = await tx.product.updateMany({
+          where: {
+            id: item.productId,
+            deletedAt: null,
+            availableQty: { gte: item.qtyRequested },
+          },
+          data: {
+            availableQty: { decrement: item.qtyRequested },
+          },
+        });
+        if (decremented.count === 0) {
           throw new BadRequestException(
             `Insufficient stock for product ${product.title}: requested ${item.qtyRequested}, available ${product.availableQty}.`,
           );
@@ -255,26 +265,7 @@ export class OrdersService {
     requestId?: string,
   ) {
     const existing = await this.findOne(id, user);
-
-    if (
-      data.status &&
-      existing.status === FulfillmentStatus.CANCELLED &&
-      data.status !== FulfillmentStatus.CANCELLED
-    ) {
-      throw new BadRequestException(
-        "Cannot transition a CANCELLED order to another fulfillment status.",
-      );
-    }
-
-    if (
-      data.status &&
-      existing.status === FulfillmentStatus.DELIVERED &&
-      data.status === FulfillmentStatus.PLACED
-    ) {
-      throw new BadRequestException(
-        "Cannot revert a DELIVERED order back to PLACED.",
-      );
-    }
+    this.assertValidTransition(existing, data);
 
     const updated = await this.prisma.$transaction(async (tx) => {
       if (data.items) {
@@ -390,17 +381,32 @@ export class OrdersService {
     }
 
     const result = await this.prisma.$transaction(async (tx) => {
-      const updated = await tx.order.updateMany({
+      const existingOrders = await tx.order.findMany({
         where: { id: { in: ids } },
+        select: { id: true, status: true, approval: true },
+      });
+
+      if (existingOrders.length === 0) {
+        throw new NotFoundException(
+          "No matching orders found for bulk update.",
+        );
+      }
+
+      for (const order of existingOrders) {
+        this.assertValidTransition(order, update);
+      }
+
+      const updated = await tx.order.updateMany({
+        where: { id: { in: existingOrders.map((o) => o.id) } },
         data: update,
       });
 
       await tx.auditLog.createMany({
-        data: ids.map((orderId) => ({
+        data: existingOrders.map((order) => ({
           actorId: user.sub,
           action: "ORDER_BULK_UPDATED",
           entityType: "Order",
-          entityId: orderId,
+          entityId: order.id,
           requestId: requestId ?? null,
           metadata: update,
         })),
@@ -419,6 +425,31 @@ export class OrdersService {
     }
 
     return { updatedCount: result.count };
+  }
+
+  private assertValidTransition(
+    existing: { status: FulfillmentStatus; approval: ApprovalStatus },
+    next: { status?: FulfillmentStatus; approval?: ApprovalStatus },
+  ): void {
+    if (
+      next.status &&
+      existing.status === FulfillmentStatus.CANCELLED &&
+      next.status !== FulfillmentStatus.CANCELLED
+    ) {
+      throw new BadRequestException(
+        "Cannot transition a CANCELLED order to another fulfillment status.",
+      );
+    }
+
+    if (
+      next.status &&
+      existing.status === FulfillmentStatus.DELIVERED &&
+      next.status === FulfillmentStatus.PLACED
+    ) {
+      throw new BadRequestException(
+        "Cannot revert a DELIVERED order back to PLACED.",
+      );
+    }
   }
 
   async remove(id: string, user: AuthenticatedUser, requestId?: string) {

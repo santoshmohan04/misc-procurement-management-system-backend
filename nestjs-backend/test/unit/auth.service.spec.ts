@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { Department, Role } from "@prisma/client";
+import { Department } from "@prisma/client";
 import { PinoLogger } from "nestjs-pino";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthService } from "../../src/auth/auth.service.js";
@@ -125,7 +125,6 @@ describe("AuthService (unit)", () => {
       email: "unit@example.com",
       mobile: "0771234567",
       department: Department.PROCUREMENT,
-      role: Role.PROCUREMENT,
       password: "Password@123",
     });
 

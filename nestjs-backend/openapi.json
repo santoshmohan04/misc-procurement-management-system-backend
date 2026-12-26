@@ -185,6 +185,43 @@
         "tags": ["Auth"]
       }
     },
+    "/api/v1/auth/users/{id}/role": {
+      "patch": {
+        "operationId": "AuthController_assignRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Admin-only role and supplierId assignment",
+        "tags": ["Auth"]
+      }
+    },
     "/api/v1/auth/supplier-scope/{supplierId}": {
       "get": {
         "operationId": "AuthController_checkSupplierScope",
@@ -1081,18 +1118,9 @@
             "type": "string",
             "example": "StrongPass@123"
           },
-          "role": {
-            "type": "string",
-            "enum": ["SITE_MANAGER", "PROCUREMENT", "SENIOR", "SUPPLIER"],
-            "default": "SITE_MANAGER"
-          },
           "siteName": {
             "type": "string",
             "example": "Colombo Site A"
-          },
-          "supplierId": {
-            "type": "string",
-            "format": "uuid"
           }
         },
         "required": ["name", "nic", "email", "mobile", "password"]
@@ -1150,6 +1178,21 @@
           }
         },
         "required": ["token", "newPassword"]
+      },
+      "AssignRoleDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["SITE_MANAGER", "PROCUREMENT", "SENIOR", "SUPPLIER"]
+          },
+          "supplierId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": ["role"]
       },
       "PresignDto": {
         "type": "object",

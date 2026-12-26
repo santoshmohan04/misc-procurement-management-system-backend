@@ -4,9 +4,11 @@ import {
   ConflictException,
   Inject,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { Role } from "@prisma/client";
 import * as argon2 from "argon2";
 import jwt, { type SignOptions } from "jsonwebtoken";
 import { PinoLogger } from "nestjs-pino";
@@ -14,7 +16,11 @@ import nodemailer from "nodemailer";
 import type { z } from "zod";
 import type { EnvConfig } from "../config/env.js";
 import { PrismaService } from "../database/prisma.service.js";
-import type { LoginSchema, RegisterSchema } from "./auth.dto.js";
+import type {
+  AssignRoleSchema,
+  LoginSchema,
+  RegisterSchema,
+} from "./auth.dto.js";
 import type { AccessTokenPayload, SessionMetadata } from "./auth.types.js";
 
 export type RegisterInput = z.infer<typeof RegisterSchema>;
@@ -58,9 +64,9 @@ export class AuthService {
         mobile: input.mobile,
         department: input.department,
         passwordHash,
-        role: input.role,
+        role: Role.SITE_MANAGER,
         siteName: input.siteName ?? null,
-        supplierId: input.supplierId ?? null,
+        supplierId: null,
       },
       select: {
         id: true,
@@ -75,6 +81,52 @@ export class AuthService {
     });
 
     return user;
+  }
+
+  async assignRoleAndSupplier(
+    userId: string,
+    input: z.infer<typeof AssignRoleSchema>,
+  ) {
+    const existing = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+    if (!existing || existing.deletedAt !== null) {
+      throw new NotFoundException("User not found.");
+    }
+
+    if (input.role === Role.SUPPLIER && !input.supplierId) {
+      throw new BadRequestException(
+        "supplierId is required when assigning Role.SUPPLIER.",
+      );
+    }
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.update({
+        where: { id: userId },
+        data: {
+          role: input.role,
+          supplierId:
+            input.role === Role.SUPPLIER ? input.supplierId ?? null : null,
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          department: true,
+          supplierId: true,
+        },
+      });
+
+      await tx.refreshToken.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+
+      return user;
+    });
+
+    return updated;
   }
 
   async login(input: LoginInput, meta: SessionMetadata) {

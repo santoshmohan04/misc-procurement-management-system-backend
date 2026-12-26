@@ -54,6 +54,17 @@ describe("NestJS 12 ESM Backend Scaffold", () => {
       "http://b.com",
     ]);
     expect(() => validateEnv({ PORT: "not-a-number" })).toThrow();
+    expect(() => validateEnv({ NODE_ENV: "production" })).toThrow(
+      /Insecure production environment/,
+    );
+    expect(() =>
+      validateEnv({
+        NODE_ENV: "production",
+        JWT_ACCESS_SECRET: "a".repeat(32),
+        JWT_REFRESH_SECRET: "b".repeat(32),
+        COOKIE_SECURE: "true",
+      }),
+    ).not.toThrow();
   });
 
   it("GET / returns status card HTML with links", async () => {

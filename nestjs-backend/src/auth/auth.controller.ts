@@ -6,6 +6,9 @@ import {
   HttpCode,
   HttpStatus,
   Inject,
+  Param,
+  ParseUUIDPipe,
+  Patch,
   Post,
   Req,
   Res,
@@ -23,6 +26,8 @@ import { Role } from "@prisma/client";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { EnvConfig } from "../config/env.js";
 import {
+  AssignRoleDto,
+  AssignRoleSchema,
   ForgotPasswordDto,
   ForgotPasswordSchema,
   LoginDto,
@@ -251,6 +256,18 @@ export class AuthController {
   @ApiOperation({ summary: "Get authenticated user profile" })
   getMe(@CurrentUser() user: AuthenticatedUser) {
     return user;
+  }
+
+  @Patch("users/:id/role")
+  @Roles(Role.SENIOR, Role.PROCUREMENT)
+  @ApiBearerAuth("bearer")
+  @ApiOperation({
+    summary: "Admin-only role and supplierId assignment",
+  })
+  @ApiBody({ type: AssignRoleDto })
+  assignRole(@Param("id", ParseUUIDPipe) id: string, @Body() body: unknown) {
+    const input = parseWithZod(AssignRoleSchema, body);
+    return this.authService.assignRoleAndSupplier(id, input);
   }
 
   @Get("supplier-scope/:supplierId")

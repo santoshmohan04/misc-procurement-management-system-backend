@@ -97,6 +97,7 @@ describe("Core Procurement Modules", () => {
           deletedAt: null,
         },
       ],
+      updateMany: async () => ({ count: 1 }),
     },
     order: {
       create: async () => mockOrder,
@@ -131,7 +132,7 @@ describe("Core Procurement Modules", () => {
       findMany: async () => [
         {
           id: paymentId,
-          paymentName: "Cement Invoice #1",
+          paymentName: "=CMD('calc')",
           paymentType: PaymentType.BANK_TRANSFER,
           paymentAmount: new Prisma.Decimal("12500.00"),
           paymentStatus: PaymentStatus.PAID,
@@ -255,7 +256,7 @@ describe("Core Procurement Modules", () => {
     expect(res.statusCode).toBe(200);
     expect(res.headers["content-type"]).toContain("text/csv");
     expect(res.body).toContain("paymentName,paymentType,paymentAmount");
-    expect(res.body).toContain("Cement Invoice #1");
+    expect(res.body).toContain("'=CMD('calc')");
   });
 
   it("GET /api/v1/dashboard returns role-aware KPIs and time-series", async () => {

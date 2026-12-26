@@ -67,6 +67,8 @@ export class HealthController {
   private async checkMinio() {
     const check = this.indicator.check("storage");
     const endpoint = this.config.get("MINIO_ENDPOINT", { infer: true });
+    const isProd =
+      this.config.get("NODE_ENV", { infer: true }) === "production";
     try {
       const res = await fetch(`${endpoint}/minio/health/live`, {
         signal: AbortSignal.timeout(1500),
@@ -75,13 +77,16 @@ export class HealthController {
         return check.down({
           message: `MinIO returned HTTP ${res.status}`,
           httpStatus: res.status,
-          endpoint,
+          ...(isProd ? {} : { endpoint }),
         });
       }
-      return check.up({ provider: "minio", endpoint });
+      return check.up({
+        provider: "minio",
+        ...(isProd ? {} : { endpoint }),
+      });
     } catch (err) {
       return check.down({
-        endpoint,
+        ...(isProd ? {} : { endpoint }),
         message: err instanceof Error ? err.message : "MinIO unreachable",
       });
     }
@@ -90,6 +95,8 @@ export class HealthController {
   private async checkMailpit() {
     const check = this.indicator.check("mail");
     const mailpitUrl = this.config.get("MAILPIT_HTTP_URL", { infer: true });
+    const isProd =
+      this.config.get("NODE_ENV", { infer: true }) === "production";
     try {
       const res = await fetch(`${mailpitUrl}/api/v1/info`, {
         signal: AbortSignal.timeout(1500),
@@ -98,13 +105,16 @@ export class HealthController {
         return check.down({
           message: `Mailpit returned HTTP ${res.status}`,
           httpStatus: res.status,
-          mailpitUrl,
+          ...(isProd ? {} : { mailpitUrl }),
         });
       }
-      return check.up({ provider: "mailpit", mailpitUrl });
+      return check.up({
+        provider: "mailpit",
+        ...(isProd ? {} : { mailpitUrl }),
+      });
     } catch (err) {
       return check.down({
-        mailpitUrl,
+        ...(isProd ? {} : { mailpitUrl }),
         message: err instanceof Error ? err.message : "Mailpit unreachable",
       });
     }

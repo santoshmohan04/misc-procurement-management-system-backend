@@ -50,6 +50,9 @@ export const envSchema = z.object({
 
 export type EnvConfig = z.infer<typeof envSchema>;
 
+const DEV_ACCESS_SECRET = "dev-access-secret-change-in-production";
+const DEV_REFRESH_SECRET = "dev-refresh-secret-change-in-production";
+
 export function validateEnv(config: Record<string, unknown>): EnvConfig {
   const parsed = envSchema.safeParse(config);
   if (!parsed.success) {
@@ -58,6 +61,35 @@ export function validateEnv(config: Record<string, unknown>): EnvConfig {
       .join("; ");
     throw new Error(`Invalid environment configuration: ${formatted}`);
   }
+
+  if (parsed.data.NODE_ENV === "production") {
+    const errors: string[] = [];
+    if (
+      parsed.data.JWT_ACCESS_SECRET === DEV_ACCESS_SECRET ||
+      parsed.data.JWT_ACCESS_SECRET.length < 32
+    ) {
+      errors.push(
+        "JWT_ACCESS_SECRET must be at least 32 chars and not the dev default in production",
+      );
+    }
+    if (
+      parsed.data.JWT_REFRESH_SECRET === DEV_REFRESH_SECRET ||
+      parsed.data.JWT_REFRESH_SECRET.length < 32
+    ) {
+      errors.push(
+        "JWT_REFRESH_SECRET must be at least 32 chars and not the dev default in production",
+      );
+    }
+    if (!parsed.data.COOKIE_SECURE) {
+      errors.push("COOKIE_SECURE must be true in production");
+    }
+    if (errors.length > 0) {
+      throw new Error(
+        `Insecure production environment configuration: ${errors.join("; ")}`,
+      );
+    }
+  }
+
   return parsed.data;
 }
 
