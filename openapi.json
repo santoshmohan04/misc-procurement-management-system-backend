@@ -21,7 +21,9 @@
           }
         },
         "summary": "Register a new user account",
-        "tags": ["Auth"]
+        "tags": [
+          "Auth"
+        ]
       }
     },
     "/api/v1/auth/login": {
@@ -54,7 +56,9 @@
           }
         },
         "summary": "Authenticate user (cookie transport for web, JSON for mobile)",
-        "tags": ["Auth"]
+        "tags": [
+          "Auth"
+        ]
       }
     },
     "/api/v1/auth/refresh": {
@@ -87,7 +91,9 @@
           }
         },
         "summary": "Rotate refresh token with reuse detection",
-        "tags": ["Auth"]
+        "tags": [
+          "Auth"
+        ]
       }
     },
     "/api/v1/auth/logout": {
@@ -100,7 +106,9 @@
           }
         },
         "summary": "Revoke current session refresh token",
-        "tags": ["Auth"]
+        "tags": [
+          "Auth"
+        ]
       }
     },
     "/api/v1/auth/logout-all": {
@@ -118,7 +126,9 @@
           }
         ],
         "summary": "Revoke all active refresh tokens for current user",
-        "tags": ["Auth"]
+        "tags": [
+          "Auth"
+        ]
       }
     },
     "/api/v1/auth/forgot-password": {
@@ -141,7 +151,9 @@
           }
         },
         "summary": "Send password reset email",
-        "tags": ["Auth"]
+        "tags": [
+          "Auth"
+        ]
       }
     },
     "/api/v1/auth/reset-password": {
@@ -164,7 +176,9 @@
           }
         },
         "summary": "Reset password using one-time token",
-        "tags": ["Auth"]
+        "tags": [
+          "Auth"
+        ]
       }
     },
     "/api/v1/auth/me": {
@@ -182,7 +196,9 @@
           }
         ],
         "summary": "Get authenticated user profile",
-        "tags": ["Auth"]
+        "tags": [
+          "Auth"
+        ]
       }
     },
     "/api/v1/auth/users/{id}/role": {
@@ -219,7 +235,9 @@
           }
         ],
         "summary": "Admin-only role and supplierId assignment",
-        "tags": ["Auth"]
+        "tags": [
+          "Auth"
+        ]
       }
     },
     "/api/v1/auth/supplier-scope/{supplierId}": {
@@ -237,7 +255,9 @@
           }
         ],
         "summary": "Verify RBAC + SUPPLIER ownership guard for a supplierId",
-        "tags": ["Auth"]
+        "tags": [
+          "Auth"
+        ]
       }
     },
     "/api/v1/uploads/presign": {
@@ -265,7 +285,9 @@
           }
         ],
         "summary": "Generate a presigned MinIO/S3 PUT URL (replaces 50MB base64 payloads)",
-        "tags": ["Uploads"]
+        "tags": [
+          "Uploads"
+        ]
       }
     },
     "/api/v1/suppliers": {
@@ -293,7 +315,9 @@
           }
         ],
         "summary": "Create supplier",
-        "tags": ["Suppliers"]
+        "tags": [
+          "Suppliers"
+        ]
       },
       "get": {
         "operationId": "SuppliersController_findAll",
@@ -309,7 +333,9 @@
           }
         ],
         "summary": "List suppliers with search and pagination",
-        "tags": ["Suppliers"]
+        "tags": [
+          "Suppliers"
+        ]
       }
     },
     "/api/v1/suppliers/{id}": {
@@ -336,7 +362,9 @@
           }
         ],
         "summary": "Get supplier by UUID",
-        "tags": ["Suppliers"]
+        "tags": [
+          "Suppliers"
+        ]
       },
       "put": {
         "operationId": "SuppliersController_update",
@@ -371,7 +399,9 @@
           }
         ],
         "summary": "Update supplier",
-        "tags": ["Suppliers"]
+        "tags": [
+          "Suppliers"
+        ]
       },
       "delete": {
         "operationId": "SuppliersController_remove",
@@ -396,7 +426,9 @@
           }
         ],
         "summary": "Soft delete supplier",
-        "tags": ["Suppliers"]
+        "tags": [
+          "Suppliers"
+        ]
       }
     },
     "/api/v1/products": {
@@ -424,7 +456,9 @@
           }
         ],
         "summary": "Create product (uses imageUrl/imageKey from presign)",
-        "tags": ["Products"]
+        "tags": [
+          "Products"
+        ]
       },
       "get": {
         "operationId": "ProductsController_findAll",
@@ -440,7 +474,9 @@
           }
         ],
         "summary": "List products with pagination and filters",
-        "tags": ["Products"]
+        "tags": [
+          "Products"
+        ]
       }
     },
     "/api/v1/products/supplier": {
@@ -458,7 +494,9 @@
           }
         ],
         "summary": "Get products scoped to authenticated supplier",
-        "tags": ["Products"]
+        "tags": [
+          "Products"
+        ]
       }
     },
     "/api/v1/products/{id}": {
@@ -485,7 +523,9 @@
           }
         ],
         "summary": "Update product",
-        "tags": ["Products"]
+        "tags": [
+          "Products"
+        ]
       },
       "delete": {
         "operationId": "ProductsController_remove",
@@ -510,7 +550,9 @@
           }
         ],
         "summary": "Soft delete product",
-        "tags": ["Products"]
+        "tags": [
+          "Products"
+        ]
       }
     },
     "/api/v1/orders": {
@@ -538,7 +580,9 @@
           }
         ],
         "summary": "Create order with transactional order_items price snapshots",
-        "tags": ["Orders"]
+        "tags": [
+          "Orders"
+        ]
       },
       "get": {
         "operationId": "OrdersController_findAll",
@@ -554,7 +598,9 @@
           }
         ],
         "summary": "List orders with offset/cursor pagination and multi-facet filters",
-        "tags": ["Orders"]
+        "tags": [
+          "Orders"
+        ]
       }
     },
     "/api/v1/orders/bulk-update": {
@@ -582,7 +628,9 @@
           }
         ],
         "summary": "Bulk update orders in a transaction",
-        "tags": ["Orders"]
+        "tags": [
+          "Orders"
+        ]
       }
     },
     "/api/v1/orders/manager": {
@@ -600,7 +648,9 @@
           }
         ],
         "summary": "List orders created by logged-in manager",
-        "tags": ["Orders"]
+        "tags": [
+          "Orders"
+        ]
       }
     },
     "/api/v1/orders/supplier": {
@@ -618,7 +668,9 @@
           }
         ],
         "summary": "List orders assigned to logged-in supplier",
-        "tags": ["Orders"]
+        "tags": [
+          "Orders"
+        ]
       }
     },
     "/api/v1/orders/{id}": {
@@ -645,7 +697,9 @@
           }
         ],
         "summary": "Get single order by UUID",
-        "tags": ["Orders"]
+        "tags": [
+          "Orders"
+        ]
       },
       "put": {
         "operationId": "OrdersController_update",
@@ -670,7 +724,9 @@
           }
         ],
         "summary": "Update order approval, status, or item quantities",
-        "tags": ["Orders"]
+        "tags": [
+          "Orders"
+        ]
       },
       "delete": {
         "operationId": "OrdersController_remove",
@@ -695,7 +751,9 @@
           }
         ],
         "summary": "Delete order",
-        "tags": ["Orders"]
+        "tags": [
+          "Orders"
+        ]
       }
     },
     "/api/v1/orders/{id}/timeline": {
@@ -722,7 +780,9 @@
           }
         ],
         "summary": "Get chronological audit_logs timeline for an order",
-        "tags": ["Orders"]
+        "tags": [
+          "Orders"
+        ]
       }
     },
     "/api/v1/orders/{id}/po-pdf": {
@@ -749,7 +809,9 @@
           }
         ],
         "summary": "Export Purchase Order as PDF",
-        "tags": ["Orders"]
+        "tags": [
+          "Orders"
+        ]
       }
     },
     "/api/v1/delivery-advices": {
@@ -777,7 +839,9 @@
           }
         ],
         "summary": "Create delivery advice with optional Proof-of-Delivery attachment",
-        "tags": ["Delivery Advices"]
+        "tags": [
+          "Delivery Advices"
+        ]
       },
       "get": {
         "operationId": "DeliveryAdvicesController_findAll",
@@ -793,7 +857,9 @@
           }
         ],
         "summary": "List delivery advices",
-        "tags": ["Delivery Advices"]
+        "tags": [
+          "Delivery Advices"
+        ]
       }
     },
     "/api/v1/delivery-advices/manager": {
@@ -811,7 +877,9 @@
           }
         ],
         "summary": "List delivery advices for logged-in manager",
-        "tags": ["Delivery Advices"]
+        "tags": [
+          "Delivery Advices"
+        ]
       }
     },
     "/api/v1/delivery-advices/supplier": {
@@ -829,7 +897,9 @@
           }
         ],
         "summary": "List delivery advices for logged-in supplier",
-        "tags": ["Delivery Advices"]
+        "tags": [
+          "Delivery Advices"
+        ]
       }
     },
     "/api/v1/delivery-advices/{id}": {
@@ -856,7 +926,9 @@
           }
         ],
         "summary": "Update delivery advice or attach POD metadata",
-        "tags": ["Delivery Advices"]
+        "tags": [
+          "Delivery Advices"
+        ]
       },
       "delete": {
         "operationId": "DeliveryAdvicesController_remove",
@@ -881,7 +953,9 @@
           }
         ],
         "summary": "Delete delivery advice",
-        "tags": ["Delivery Advices"]
+        "tags": [
+          "Delivery Advices"
+        ]
       }
     },
     "/api/v1/payments": {
@@ -909,7 +983,9 @@
           }
         ],
         "summary": "Create payment",
-        "tags": ["Payments"]
+        "tags": [
+          "Payments"
+        ]
       },
       "get": {
         "operationId": "PaymentsController_findAll",
@@ -925,7 +1001,9 @@
           }
         ],
         "summary": "List all payments",
-        "tags": ["Payments"]
+        "tags": [
+          "Payments"
+        ]
       }
     },
     "/api/v1/payments/manager": {
@@ -943,7 +1021,9 @@
           }
         ],
         "summary": "List payments for logged-in manager",
-        "tags": ["Payments"]
+        "tags": [
+          "Payments"
+        ]
       }
     },
     "/api/v1/payments/export.csv": {
@@ -961,7 +1041,9 @@
           }
         ],
         "summary": "Export payments as CSV",
-        "tags": ["Payments"]
+        "tags": [
+          "Payments"
+        ]
       }
     },
     "/api/v1/payments/{id}": {
@@ -988,7 +1070,9 @@
           }
         ],
         "summary": "Get payment by UUID",
-        "tags": ["Payments"]
+        "tags": [
+          "Payments"
+        ]
       },
       "put": {
         "operationId": "PaymentsController_update",
@@ -1013,7 +1097,9 @@
           }
         ],
         "summary": "Update payment",
-        "tags": ["Payments"]
+        "tags": [
+          "Payments"
+        ]
       },
       "delete": {
         "operationId": "PaymentsController_remove",
@@ -1038,7 +1124,9 @@
           }
         ],
         "summary": "Delete payment",
-        "tags": ["Payments"]
+        "tags": [
+          "Payments"
+        ]
       }
     },
     "/api/v1/dashboard": {
@@ -1056,7 +1144,9 @@
           }
         ],
         "summary": "Role-aware KPIs, delivery stats, and time-series aggregations",
-        "tags": ["Dashboard"]
+        "tags": [
+          "Dashboard"
+        ]
       }
     },
     "/health": {
@@ -1069,7 +1159,9 @@
           }
         },
         "summary": "Non-throwing Terminus health check for DB, storage, and mail",
-        "tags": ["Health"]
+        "tags": [
+          "Health"
+        ]
       }
     }
   },
@@ -1111,7 +1203,12 @@
           },
           "department": {
             "type": "string",
-            "enum": ["PROCUREMENT", "MANAGEMENT", "ONSITE", "OTHER"],
+            "enum": [
+              "PROCUREMENT",
+              "MANAGEMENT",
+              "ONSITE",
+              "OTHER"
+            ],
             "default": "ONSITE"
           },
           "password": {
@@ -1123,7 +1220,13 @@
             "example": "Colombo Site A"
           }
         },
-        "required": ["name", "nic", "email", "mobile", "password"]
+        "required": [
+          "name",
+          "nic",
+          "email",
+          "mobile",
+          "password"
+        ]
       },
       "LoginDto": {
         "type": "object",
@@ -1141,7 +1244,10 @@
             "example": "iPhone 16 Pro / iOS 19"
           }
         },
-        "required": ["email", "password"]
+        "required": [
+          "email",
+          "password"
+        ]
       },
       "RefreshDto": {
         "type": "object",
@@ -1164,7 +1270,9 @@
             "example": "jane@example.com"
           }
         },
-        "required": ["email"]
+        "required": [
+          "email"
+        ]
       },
       "ResetPasswordDto": {
         "type": "object",
@@ -1177,14 +1285,22 @@
             "example": "NewStrongPass@123"
           }
         },
-        "required": ["token", "newPassword"]
+        "required": [
+          "token",
+          "newPassword"
+        ]
       },
       "AssignRoleDto": {
         "type": "object",
         "properties": {
           "role": {
             "type": "string",
-            "enum": ["SITE_MANAGER", "PROCUREMENT", "SENIOR", "SUPPLIER"]
+            "enum": [
+              "SITE_MANAGER",
+              "PROCUREMENT",
+              "SENIOR",
+              "SUPPLIER"
+            ]
           },
           "supplierId": {
             "type": "object",
@@ -1192,7 +1308,9 @@
             "nullable": true
           }
         },
-        "required": ["role"]
+        "required": [
+          "role"
+        ]
       },
       "PresignDto": {
         "type": "object",
@@ -1207,11 +1325,18 @@
           },
           "folder": {
             "type": "string",
-            "enum": ["products", "pod"],
+            "enum": [
+              "products",
+              "pod"
+            ],
             "default": "products"
           }
         },
-        "required": ["fileName", "contentType", "folder"]
+        "required": [
+          "fileName",
+          "contentType",
+          "folder"
+        ]
       },
       "CreateSupplierDto": {
         "type": "object",
@@ -1232,7 +1357,13 @@
             "type": "string"
           }
         },
-        "required": ["name", "mobile", "email", "company", "address"]
+        "required": [
+          "name",
+          "mobile",
+          "email",
+          "company",
+          "address"
+        ]
       },
       "UpdateSupplierDto": {
         "type": "object",
@@ -1349,7 +1480,9 @@
             "type": "object"
           }
         },
-        "required": ["ids"]
+        "required": [
+          "ids"
+        ]
       },
       "CreateDeliveryAdviceDto": {
         "type": "object",
@@ -1398,7 +1531,11 @@
           },
           "paymentType": {
             "type": "string",
-            "enum": ["BANK_TRANSFER", "CARD", "CASH"]
+            "enum": [
+              "BANK_TRANSFER",
+              "CARD",
+              "CASH"
+            ]
           },
           "paymentAmount": {
             "type": "string",
@@ -1406,14 +1543,22 @@
           },
           "paymentStatus": {
             "type": "string",
-            "enum": ["PENDING", "PAID", "FAILED"]
+            "enum": [
+              "PENDING",
+              "PAID",
+              "FAILED"
+            ]
           },
           "orderId": {
             "type": "string",
             "format": "uuid"
           }
         },
-        "required": ["paymentName", "paymentType", "paymentAmount"]
+        "required": [
+          "paymentName",
+          "paymentType",
+          "paymentAmount"
+        ]
       }
     }
   }

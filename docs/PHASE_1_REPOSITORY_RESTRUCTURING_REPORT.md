@@ -108,3 +108,49 @@ The unneeded root `dist/` produced by Phase 4 verification and the pre-existing 
 - Phase 5 adds no untracked project files. `.gitignore` is the only file intentionally edited in this phase; the restructuring report is updated with this record.
 - No Git ownership warning remains when Git commands use the command-scoped safe-directory setting. Git may emit its existing LF-to-CRLF working-copy normalization notice for `.gitignore` on this Windows checkout; `git diff --check` reports no whitespace errors.
 - No commit or push was made.
+
+## Phase 6 — Root backend verification (2026-12-27)
+
+All commands below ran from the repository root. No migrations, seed scripts, MongoDB ETL, Docker, or production database access were used.
+
+### Dependency installation
+
+- `npm ci`: passed. npm installed 379 packages, audited 380, and ran the root `postinstall` Prisma Client generation. npm reported four high-severity advisories; no audit fix or upgrade was run.
+
+### Prisma
+
+- `npm run prisma:generate`: passed; generated Prisma Client v6.19.3 at root.
+- `npm run prisma:validate`: first invocation failed with P1012 because `DATABASE_URL` is absent from local `.env`. With a process-only placeholder URL (not persisted and not used to connect), the same command passed and reported the root schema valid. No database connection was made.
+
+### Build and lint
+
+- `npm run build`: passed with TypeScript 0 errors. Output included `dist/main.js` and `dist/openapi-export.js` under root `dist/`.
+- `npm run lint`: passed (`oxlint src test`).
+
+### Tests
+
+- `npm test`: passed — 7 test files passed, 22 tests passed, 0 failed, 0 skipped.
+- Test suites override the PostgreSQL pool. Auth, procurement, and e2e suites also override Prisma with mock/in-memory providers; unit tests use mock Prisma shapes. These are mocked application/integration tests, not live PostgreSQL integration tests. No PostgreSQL connection was made.
+- Some health-check test logs intentionally show unavailable mocked database/storage and unavailable local MinIO/Mailpit; they do not establish live service health.
+
+### Formatting
+
+- `npm run format:check`: failed because Prettier reports 8 existing files: `src/auth/auth.service.ts`, `src/common/interceptors/response.interceptor.ts`, `src/dashboard/dashboard.service.ts`, `src/delivery-advices/delivery-advices.service.ts`, `src/main.ts`, `src/notifications/notifications.interfaces.ts`, `src/orders/orders.service.ts`, and `src/system/system.service.ts`.
+- No formatting write was run, so no behavior or unrelated source files were changed to force the check to pass.
+
+### OpenAPI and generated clients
+
+- `npm run openapi:export`: passed. The generated root `openapi.json` parsed as OpenAPI `3.0.0`, with 33 paths, 46 operations, and 14 component schemas. Path/schema coverage matched the previous asset; no database request was made.
+- `npm run clients:generate`: passed. It generated 33 path entries and 14 schema entries in root `generated/api-types.ts` (up from 32 paths and 13 schema entries in the prior asset).
+- Generator limitation: output types each response as `unknown` and each schema as `Record<string, unknown>` rather than deriving field-level types. The asset was not replaced by a smaller stub; its path/schema coverage increased. `openapi-typescript` is present as a dependency but is not used by the current generator script.
+
+### Application startup
+
+- Started root `npm run dev` with a process-only `PORT=5137` override. TypeScript watch reported 0 errors; Nest initialized configuration/database/application modules and mapped routes across controllers. Fastify served a local `GET /` with HTTP 200 and `text/html`.
+- Prisma Client construction/module initialization succeeded. The application was stopped after the local route check.
+- `/health` was not called during startup verification. No database, MinIO, or Mailpit connectivity is claimed or verified. The process used root `scripts/dev.mjs` and root `dist/`; no nested backend path was required.
+
+### Scope and working tree
+
+- `npm ci`, Prisma generation, build, OpenAPI export, and client generation created/updated only ignored install/build output and the requested tracked generated assets. No application source, business behavior, schema, migration logic, dependency manifest, or lockfile was changed by Phase 6.
+- Test output includes transient generated auth tokens in request logs; none are copied into this report.
