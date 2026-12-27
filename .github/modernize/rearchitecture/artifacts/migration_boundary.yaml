@@ -3,13 +3,13 @@ user_intent:
   inferred_acceptance: ["Nest is only active backend", "legacy code retained for comparison", "document parity and blockers", "validate active build/tests/schema"]
   cleanup_required: true
 strategy: phased
-runtime_reachable: [nestjs-backend/src/main.ts, nestjs-backend/src/app.module.ts]
+runtime_reachable: [src/main.ts, src/app.module.ts]
 must_rewrite:
   - {path: package.json, reason: "root scripts must not start Express"}
-  - {path: nestjs-backend/package.json, reason: "active stack and fresh-install generation must be accurate"}
-  - {path: nestjs-backend/scripts/dev.mjs, reason: "development must emit TypeScript decorator metadata"}
-copy_as_is: [migration-reference/app.js, migration-reference/controllers, migration-reference/services, migration-reference/repository, migration-reference/models, migration-reference/routes, nestjs-backend/scripts/migrate-mongo-to-postgres.ts]
-legacy_allowed_to_remain: [migration-reference, nestjs-backend/docker-compose.yml]
+  - {path: package.json, reason: "active stack and fresh-install generation must be accurate"}
+  - {path: scripts/dev.mjs, reason: "development must emit TypeScript decorator metadata"}
+copy_as_is: [migration-reference/app.js, migration-reference/controllers, migration-reference/services, migration-reference/repository, migration-reference/models, migration-reference/routes, scripts/migrate-mongo-to-postgres.ts]
+legacy_allowed_to_remain: [migration-reference, docker-compose.yml]
 defer_cleanup: ["Bills/Terms retirement requires business confirmation", "Do not delete legacy sources or ETL", "Production config and records are out of scope"]
 full_rewrite_reason: null
 implementation_rule: "Phase 0 only; source anchors are evidence, not rewrite targets. No Phase 1 changes are authorized."

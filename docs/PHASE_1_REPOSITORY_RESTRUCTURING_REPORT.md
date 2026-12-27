@@ -43,3 +43,40 @@ Then ran `npm ls --depth=0`; it exited with code `0` and listed all 47 direct de
 - npm reported **4 high severity vulnerabilities** during install. No `npm audit fix` or dependency upgrade was run, per instruction. Review the advisory details separately before deciding on remediation.
 - The Node.js/npm requirements are not expressed in package `engines`; current documented requirements remain in README only. No version constraint was added because the task requested verification and no dependency/package version changes.
 - No database connection, migration, seed, MongoDB ETL, Docker, or application test was run in this phase.
+
+## Phase 4 — Root configuration and repository references (2026-12-27)
+
+### Reviewed configuration
+
+- `package.json` scripts use root-relative project paths only. No script contains `nestjs-backend/`.
+- `tsconfig.json` remains NodeNext module/module-resolution, ES2023 target, strict mode, ESM-compatible output, `src` root and `dist` output. Decorator metadata and experimental decorators remain enabled. No path aliases are configured or required.
+- `vitest.config.ts` discovers root `test/**/*.spec.ts` and `test/**/*.e2e-spec.ts`, uses Node environment and V8 coverage. No aliases are configured or required.
+- Prisma remains at root `prisma/schema.prisma`; the package scripts invoke `prisma generate`, `prisma validate`, and `tsx prisma/seed.ts`. The Mongo migration script remains `scripts/migrate-mongo-to-postgres.ts`. No schema definitions or migration logic were changed.
+- OpenAPI export resolves `openapi.json` from `process.cwd()`; client generation resolves root `openapi.json` and writes `generated/api-types.ts`. Existing `openapi.json` and generated API types were preserved without regeneration or replacement.
+- No `.github/workflows/` directory exists. `.husky/` contains only runtime shim files and no active hook command.
+- Root `README.md` uses root-based setup and command paths. Current active PostgreSQL guidance identifies PostgreSQL 18.
+
+### Old-path search
+
+A repository search after updates found no `nestjs-backend/` references in `package.json`, `package-lock.json`, `.gitignore`, `README.md`, `src/`, `scripts/`, `prisma/`, `test/`, `.husky/`, or `.github/`.
+
+Intentionally retained documentation references are limited to:
+
+- `docs/ARCHITECTURE.md`, `docs/CODEBASE_OVERVIEW.md`, and `docs/AUDIT_REPORT.md`, all labeled historical snapshots.
+- `docs/REPOSITORY_STRUCTURE.md`, which identifies the retained nested Docker Compose example as historical and non-authoritative.
+- The two Phase 1 reports, which retain paths as historical inspection/migration evidence; their later execution records supersede earlier plans and describe current status.
+
+`.gitignore` now uses a root-agnostic `**/.tsupgrader/runtime-validation/*` rule, so it no longer references the old path. Machine-readable source locations in `.github/modernize/rearchitecture/artifacts/` now use root-relative paths.
+
+### PostgreSQL version
+
+Active README, Prisma guide/index documentation, migration readiness documentation, and the current modernization tech-stack record identify PostgreSQL 18. The only PostgreSQL 17 configuration is the retained `nestjs-backend/docker-compose.yml`; it remains a historical, non-authoritative example and was not run or changed.
+
+### Verification
+
+- `npm run build`: passed from repository root. The generated root `dist/` output is ignored build output.
+- `npm run prisma:validate`: passed against root `prisma/schema.prisma` using a process-only placeholder `DATABASE_URL`; no database connection was made. The existing local `.env` has no `DATABASE_URL`, so validation without the placeholder reports that required environment variable missing. `.env` was not read for values or modified.
+- The required repository search confirmed no active script, import, workflow, or configuration depends on `nestjs-backend/`.
+- No test suite, Docker command, database migration, seed, or MongoDB ETL was run.
+
+No application behavior, dependencies, Prisma schema, migration logic, OpenAPI asset, or generated client asset changed in Phase 4.

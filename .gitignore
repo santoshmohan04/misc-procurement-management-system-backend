@@ -9,6 +9,5 @@ build/
 dist/
 coverage/
 migration-report.json
-.tsupgrader/runtime-validation/*
+**/.tsupgrader/runtime-validation/*
 !.tsupgrader/runtime-validation/eval-plan.json
-nestjs-backend/.tsupgrader/runtime-validation/*

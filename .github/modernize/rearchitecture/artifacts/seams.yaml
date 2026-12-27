@@ -6,7 +6,7 @@ seams:
     protocol_shift: null
     frozen_side_rule: "Legacy business source remains untouched during Phase 0 and is not an active runtime."
     bridge_points: []
-  - id: "nestjs-backend/scripts/migrate-mongo-to-postgres.ts:364"
+  - id: "scripts/migrate-mongo-to-postgres.ts:364"
     description: "MongoDB migration is a separate operator workflow."
     source: inferred
     cut_between: {migrated_side: orders, frozen_side: products}

@@ -11,7 +11,7 @@ contracts:
     unit: orders
     type: file
     stability: must_preserve
-    source_loc: "nestjs-backend/scripts/migrate-mongo-to-postgres.ts:364"
+    source_loc: "scripts/migrate-mongo-to-postgres.ts:364"
     contract: {method: "ETL", path: "orders and ordernews", request: "Mongo documents", response: "ID map and reconciliation report", error: "warnings and process exit failure", auth: "operator configuration"}
     target_contract: {method: "Mongo -> Prisma", notes: "No live data modification in Phase 0; dry-run is not an actual PostgreSQL reconciliation"}
-    semantic_divergence: [{field: order.items, issue: "qty/available/deliveredQuantity vs qtyRequested/availability/qtyDelivered", source_loc: "nestjs-backend/scripts/migrate-mongo-to-postgres.ts:452"}]
+    semantic_divergence: [{field: order.items, issue: "qty/available/deliveredQuantity vs qtyRequested/availability/qtyDelivered", source_loc: "scripts/migrate-mongo-to-postgres.ts:452"}]

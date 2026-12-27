@@ -4,7 +4,7 @@ units:
     trigger_detail: "Legacy /user and password endpoints; Nest /api/v1/auth"
     source_anchors: [{path: migration-reference/routes/user.route.js, line: 15}]
     exported_signature: [{method: "POST /user/login -> {token,refreshToken}", source_loc: "migration-reference/controllers/user.controller.js:21", stability: must_preserve}]
-    dynamic_entrypoints: [{target: AuthController, mechanism: annotation-scan, source_loc: "nestjs-backend/src/auth/auth.controller.ts:69"}]
+    dynamic_entrypoints: [{target: AuthController, mechanism: annotation-scan, source_loc: "src/auth/auth.controller.ts:69"}]
     depends_on: []
     shared_refs: [{module: identity, used_fields: [user, supplier]}]
   - name: suppliers
@@ -12,7 +12,7 @@ units:
     trigger_detail: "Legacy /supplier; Nest /api/v1/suppliers"
     source_anchors: [{path: migration-reference/routes/supplier.route.js, line: 17}]
     exported_signature: [{method: "GET /supplier/:supplierId -> supplier", source_loc: "migration-reference/routes/supplier.route.js:25", stability: must_preserve}]
-    dynamic_entrypoints: [{target: SuppliersController, mechanism: annotation-scan, source_loc: "nestjs-backend/src/suppliers/suppliers.controller.ts:64"}]
+    dynamic_entrypoints: [{target: SuppliersController, mechanism: annotation-scan, source_loc: "src/suppliers/suppliers.controller.ts:64"}]
     depends_on: [ {unit: auth, via: authenticated role and supplier ownership} ]
     shared_refs: [{module: identity, used_fields: [supplier]}]
   - name: products
@@ -20,7 +20,7 @@ units:
     trigger_detail: "Legacy /product; Nest /api/v1/products and /uploads/presign"
     source_anchors: [{path: migration-reference/routes/product.route.js, line: 12}]
     exported_signature: [{method: "POST /product -> product", source_loc: "migration-reference/controllers/product.controller.js:10", stability: must_preserve}]
-    dynamic_entrypoints: [{target: ProductsController, mechanism: annotation-scan, source_loc: "nestjs-backend/src/products/products.controller.ts:76"}]
+    dynamic_entrypoints: [{target: ProductsController, mechanism: annotation-scan, source_loc: "src/products/products.controller.ts:76"}]
     depends_on: [ {unit: suppliers, via: supplier ownership} ]
     shared_refs: [{module: identity, used_fields: [supplier]}]
   - name: orders
@@ -28,7 +28,7 @@ units:
     trigger_detail: "Legacy /order and /orderNew; Nest /api/v1/orders"
     source_anchors: [{path: migration-reference/routes/order.route.js, line: 16}, {path: migration-reference/routes/delivery.route.js, line: 15}]
     exported_signature: [{method: "GET /orderNew -> {orders,total,page,limit,pages}", source_loc: "migration-reference/controllers/delivery.controller.js:43", stability: must_preserve}]
-    dynamic_entrypoints: [{target: OrdersController, mechanism: annotation-scan, source_loc: "nestjs-backend/src/orders/orders.controller.ts:119"}]
+    dynamic_entrypoints: [{target: OrdersController, mechanism: annotation-scan, source_loc: "src/orders/orders.controller.ts:119"}]
     depends_on: [ {unit: suppliers, via: supplier}, {unit: products, via: order items} ]
     shared_refs: [{module: identity, used_fields: [user, supplier]}]
   - name: delivery-advices
@@ -36,7 +36,7 @@ units:
     trigger_detail: "Legacy /deliveryAdvice; Nest /api/v1/delivery-advices"
     source_anchors: [{path: migration-reference/routes/deliveryAdvice.route.js, line: 13}]
     exported_signature: [{method: "POST /deliveryAdvice -> advice", source_loc: "migration-reference/controllers/deliveryAdvice.controller.js:11", stability: must_preserve}]
-    dynamic_entrypoints: [{target: DeliveryAdvicesController, mechanism: annotation-scan, source_loc: "nestjs-backend/src/delivery-advices/delivery-advices.controller.ts:72"}]
+    dynamic_entrypoints: [{target: DeliveryAdvicesController, mechanism: annotation-scan, source_loc: "src/delivery-advices/delivery-advices.controller.ts:72"}]
     depends_on: [ {unit: orders, via: order ID} ]
     shared_refs: [{module: identity, used_fields: [user, supplier]}]
   - name: payments
@@ -44,7 +44,7 @@ units:
     trigger_detail: "Legacy /payment; Nest /api/v1/payments"
     source_anchors: [{path: migration-reference/routes/payment.route.js, line: 13}]
     exported_signature: [{method: "GET /payment/:id -> payment", source_loc: "migration-reference/controllers/payment.controller.js:34", stability: must_preserve}]
-    dynamic_entrypoints: [{target: PaymentsController, mechanism: annotation-scan, source_loc: "nestjs-backend/src/payments/payments.controller.ts:64"}]
+    dynamic_entrypoints: [{target: PaymentsController, mechanism: annotation-scan, source_loc: "src/payments/payments.controller.ts:64"}]
     depends_on: [ {unit: auth, via: manager identity} ]
     shared_refs: [{module: identity, used_fields: [user]}]
   - name: dashboard
@@ -52,7 +52,7 @@ units:
     trigger_detail: "Legacy /dashboard; Nest /api/v1/dashboard"
     source_anchors: [{path: migration-reference/routes/dashboard.route.js, line: 7}]
     exported_signature: [{method: "GET /dashboard -> {totalOrders,pendingOrders,totalPayments,deliveryStats}", source_loc: "migration-reference/repository/dashboard.repository.js:30", stability: must_preserve}]
-    dynamic_entrypoints: [{target: DashboardController, mechanism: annotation-scan, source_loc: "nestjs-backend/src/dashboard/dashboard.controller.ts:11"}]
+    dynamic_entrypoints: [{target: DashboardController, mechanism: annotation-scan, source_loc: "src/dashboard/dashboard.controller.ts:11"}]
     depends_on: [ {unit: orders, via: order aggregates}, {unit: payments, via: payment aggregates} ]
     shared_refs: [{module: identity, used_fields: [user, supplier]}]
   - name: system
@@ -60,6 +60,6 @@ units:
     trigger_detail: "GET /, /health, /changelog, /auth-guide and dev-only docs"
     source_anchors: [{path: migration-reference/app.js, line: 33}]
     exported_signature: [{method: "GET / -> HTML", source_loc: "migration-reference/app.js:33", stability: may_change}]
-    dynamic_entrypoints: [{target: SystemController, mechanism: annotation-scan, source_loc: "nestjs-backend/src/system/system.controller.ts:11"}]
+    dynamic_entrypoints: [{target: SystemController, mechanism: annotation-scan, source_loc: "src/system/system.controller.ts:11"}]
     depends_on: []
     shared_refs: []

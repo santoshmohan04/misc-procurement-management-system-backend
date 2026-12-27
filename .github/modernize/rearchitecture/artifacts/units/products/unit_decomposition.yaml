@@ -1,3 +1,3 @@
 unit: products
 commit: false
-candidate_splits: [{id: "nestjs-backend/src/uploads/uploads.service.ts:33", drivers: [concern_split], rationale: "Object storage has a distinct external failure and credential boundary from catalog data.", source_slice: {file: nestjs-backend/src/uploads/uploads.service.ts, lines: [33, 55]}}]
+candidate_splits: [{id: "src/uploads/uploads.service.ts:33", drivers: [concern_split], rationale: "Object storage has a distinct external failure and credential boundary from catalog data.", source_slice: {file: src/uploads/uploads.service.ts, lines: [33, 55]}}]

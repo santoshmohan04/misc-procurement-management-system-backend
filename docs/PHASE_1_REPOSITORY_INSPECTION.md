@@ -1,5 +1,7 @@
 # Phase 1 Repository Inspection and Backend Migration Plan
 
+This Phase 1 inspection is a historical snapshot; paths and repository state in its inspection/movement sections describe the pre-Phase-2 layout and are retained as migration evidence.
+
 Inspection date: 2026-12-27
 Scope: Read-only inspection of the active repository. This report is the sole requested phase artifact. No existing project file was edited, moved, deleted, installed, or regenerated during inspection.
 
