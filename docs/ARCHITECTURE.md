@@ -1,6 +1,6 @@
 # Project Architecture, Features & End-to-End Flow
 
-> Historical reference only. The active backend is `nestjs-backend/`; legacy paths are relative to `migration-reference/`. See [migration readiness](MIGRATION_READINESS.md) for current decisions and validation.
+> Historical reference only. At the time of writing the active backend lived in `nestjs-backend/`; it now lives at the repository root. Legacy paths are relative to `migration-reference/`. See [migration readiness](MIGRATION_READINESS.md) for current decisions and validation.
 
 
 This document describes the current architecture, features, functionalities, and end-to-end data flows (UI → API → Database) of `misc-procurement-management-system-backend` to support onboarding and technical decision-making.

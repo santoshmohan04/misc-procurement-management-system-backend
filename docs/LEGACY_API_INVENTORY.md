@@ -74,8 +74,8 @@ means any authenticated user, not an anonymous endpoint. `manager roles` means
 
 | Legacy surface | Dependency / behavior | Active counterpart |
 | --- | --- | --- |
-| `app.js`, `server.js` | Express/CORS/JSON limit 50 MB/rate limit 100 per 15 minutes/Pug/static `public/` | `nestjs-backend/src/main.ts`, `app.module.ts`, `system/`, `health/` |
-| `routes/index.js`, each route | `controllers/index.js` and domain controllers | domain controllers in `nestjs-backend/src/` |
+| `app.js`, `server.js` | Express/CORS/JSON limit 50 MB/rate limit 100 per 15 minutes/Pug/static `public/` | `src/main.ts`, `app.module.ts`, `system/`, `health/` |
+| `routes/index.js`, each route | `controllers/index.js` and domain controllers | domain controllers in `src/` |
 | `controllers/`, `services/`, `repository/` | controllers call services; services call repositories; `dashboard` calls its own repository directly through its service | Nest services call Prisma; `database/` exposes Prisma + raw `pg` connectivity |
 | `middleware/auth.middleware.js`, `schema/` | JWT bearer, RBAC, Joi/Celebrate for user/supplier/old order | `auth/` JWT, guards, Zod, public/role decorators |
 | `models/user.model.js`, `services/user.service.js` | bcrypt, JWT, Nodemailer (Gmail default), token fields missing from Mongoose schema | `auth/`, `PrismaService`, `RefreshToken`, `PasswordResetToken` |

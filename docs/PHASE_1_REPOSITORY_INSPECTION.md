@@ -217,3 +217,52 @@ After authorized migration work (not performed in Phase 1):
 **READY WITH CONDITIONS**
 
 The repository has a clear active backend package and a compatible lockfile format, and the required migration can be planned. Before or during Phase 2, preserve and merge the nine existing user changes; resolve the docker-compose and modernization-artifact historical/current classification; and settle the tracked tsupgrader runtime file destination. Root `.env` must remain untouched and migration-reference must remain in place. No deleted files or known name collisions were found in the inspected target paths.
+
+## Phase 2 execution record (2026-12-27)
+
+### Directories and files moved
+
+- Moved complete active `src/`, `prisma/`, `scripts/`, `test/`, and `generated/` trees to the repository root. The moved trees retain all source, specs, schema/seed/index files, scripts, and tracked generated API types.
+- Moved root-level active tooling/configuration from the nested project: `.env.example`, `.oxlintrc.json`, `.prettierignore`, `.prettierrc`, `openapi.json`, `tsconfig.json`, and `vitest.config.ts`.
+- Moved `nestjs-backend/docs/CLIENT_GENERATION.md` to `docs/CLIENT_GENERATION.md`; no same-name destination existed.
+- Moved tracked `.tsupgrader/runtime-validation/eval-plan.json` to `.tsupgrader/runtime-validation/eval-plan.json`. Ignored temporary runtime content was left in place.
+
+### Files replaced
+
+- Replaced root `package.json` and `package-lock.json` with the nested active backend pair. Before deleting the nested copies, SHA-256 checks confirmed both root files matched their nested sources byte-for-byte. The nested lock is lockfile version 3 and its root dependency/development-dependency ranges match the nested manifest. No dependency version was changed.
+
+### Files merged or edited
+
+- Updated root `README.md` to use root commands and root config/documentation paths.
+- Updated root `.gitignore` exceptions for `.env.example` and the moved tsupgrader plan.
+- Replaced stale wrapper/nested layout guidance in `docs/REPOSITORY_STRUCTURE.md` with the completed root layout and preserved asset notes.
+- Updated active source paths in `docs/LEGACY_API_INVENTORY.md`, `docs/LEGACY_FUNCTIONALITY_GAPS.md`, and `docs/MONGO_POSTGRES_RECONCILIATION.md`.
+- Preserved historical and machine-readable modernization documents; see unresolved path references below.
+
+### Files/directories deleted
+
+- Deleted root `node_modules/` as requested.
+- Deleted `nestjs-backend/node_modules/` after confirming required backend payload at root.
+- Deleted `nestjs-backend/dist/` after confirming it held compiled JavaScript, declaration, and source-map output.
+- Deleted nested `nestjs-backend/package.json` and `nestjs-backend/package-lock.json` after byte-for-byte replacement verification at root.
+- Removed the now-empty `nestjs-backend/docs/` directory.
+- No source, schema, test, generated API file, environment file, or migration-reference asset was deleted.
+
+### Excluded and retained files
+
+- Root `.env` remains present and was not read, copied, or modified.
+- `migration-reference/` was not modified.
+- No node_modules directory was moved. Nested install output was removed only after root payload verification.
+- Tracked generated `openapi.json`, `generated/api-types.ts`, and the tsupgrader evaluation plan were moved without regeneration.
+- `nestjs-backend/docker-compose.yml` remains in the nested directory as a historical, non-authoritative example; it specifies PostgreSQL 17 while current project guidance targets PostgreSQL 18. It was not run or moved.
+- Ignored temporary `nestjs-backend/.tsupgrader/runtime-validation/standalone-result.json` remains in place and was not moved/deleted.
+- Therefore `nestjs-backend/` itself remains only to retain the Docker Compose example and ignored temporary runtime output. No active backend source or package manifest remains there.
+- No `coverage/` or cache directory was moved or deleted.
+
+### Verification and unresolved references
+
+- Confirmed root package/lock files byte-for-byte match the active nested pair before nested copies were removed.
+- Confirmed root `src/main.ts`, `src/app.module.ts`, Prisma schema, all three active scripts, test entry, generated API types, OpenAPI file, environment example, active tool configs, client-generation guide, and tracked tsupgrader plan exist. Root `.env` and `migration-reference/` remain present.
+- Confirmed root and nested `node_modules/` and nested `dist/` are absent. No dependency installation, Docker, database access, migration, seed, or ETL command was run.
+- Remaining `nestjs-backend/` references in `.github/modernize/rearchitecture/artifacts/`, historical docs (including this Phase 1 inspection record and `docs/AUDIT_REPORT.md`), and the retained Docker Compose note are historical/source-location records. The modernization artifacts may be stale if consumed as live architecture input; update them only after deciding whether they are maintained specifications. The Phase 1 section above remains a record of the pre-move state, not current instructions.
+- Unresolved retained items: the PostgreSQL 17 historical Compose file and ignored tsupgrader runtime output. There are no unresolved root destination collisions.

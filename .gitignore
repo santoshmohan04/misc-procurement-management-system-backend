@@ -4,10 +4,11 @@ node_modules
 .env
 .env.local
 .env.development
-!nestjs-backend/.env.example
+!.env.example
 build/
 dist/
 coverage/
 migration-report.json
+.tsupgrader/runtime-validation/*
+!.tsupgrader/runtime-validation/eval-plan.json
 nestjs-backend/.tsupgrader/runtime-validation/*
-!nestjs-backend/.tsupgrader/runtime-validation/eval-plan.json

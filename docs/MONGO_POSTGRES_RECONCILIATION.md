@@ -1,8 +1,8 @@
 # MongoDB to PostgreSQL reconciliation contract
 
 This is a proposed Phase 1 contract, **not an executed migration**. Current
-evidence: `nestjs-backend/scripts/migrate-mongo-to-postgres.ts`, legacy models
-in `migration-reference/models/`, and `nestjs-backend/prisma/schema.prisma`.
+evidence: `scripts/migrate-mongo-to-postgres.ts`, legacy models
+in `migration-reference/models/`, and `prisma/schema.prisma`.
 No source/target database was accessed, migrated, seeded or modified.
 
 ## Required ETL fixes before relying on a report

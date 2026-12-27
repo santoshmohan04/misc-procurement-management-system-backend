@@ -1,6 +1,6 @@
 # Architecture & Security Audit Report — `misc-procurement-management-system-backend`
 
-> Historical reference only. The active backend is `nestjs-backend/`; legacy paths are relative to `migration-reference/`. See [migration readiness](MIGRATION_READINESS.md) for current decisions and validation.
+> Historical reference only. At the time of writing the active backend lived in `nestjs-backend/`; it now lives at the repository root. Legacy paths are relative to `migration-reference/`. See [migration readiness](MIGRATION_READINESS.md) for current decisions and validation.
 
 
 > **Audit Mode:** Crosschecked against `migration-reference` (Express/MongoDB legacy root + `nestjs-backend/` NestJS 12 ESM migration) after applying pre-deployment security and integrity fixes.  
