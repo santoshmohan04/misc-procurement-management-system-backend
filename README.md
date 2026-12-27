@@ -54,6 +54,8 @@ the active lockfile and application scripts live under `nestjs-backend/`.
 - [API parity matrix](docs/API_PARITY_MATRIX.md)
 - [Legacy functionality gaps](docs/LEGACY_FUNCTIONALITY_GAPS.md)
 - [Migration readiness and validation](docs/MIGRATION_READINESS.md)
+- [Dependency security review](docs/DEPENDENCY_SECURITY_REVIEW.md)
+- [MongoDB-to-PostgreSQL reconciliation contract](docs/MONGO_POSTGRES_RECONCILIATION.md)
 - [Client generation](nestjs-backend/docs/CLIENT_GENERATION.md)
 
 Historical material is retained as evidence, not as active instructions:

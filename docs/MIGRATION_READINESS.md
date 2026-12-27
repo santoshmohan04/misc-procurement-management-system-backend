@@ -1,58 +1,62 @@
-# Migration readiness (Phase 0 only)
+# Migration readiness (Phase 0 closure)
 
-## Status
+## Final verdict
 
-**Recommendation: Phase 1 can begin as a scoped design/implementation phase
-only after stakeholders confirm the user-administration and Bills/Terms
-decisions and provide disposable migration data. Do not start it automatically.
-This is not a production-cutover recommendation.** The active Nest backend
-is identified and its source/validation are separated from archived Express.
+**READY FOR PHASE 1 WITH DOCUMENTED BUSINESS DECISIONS**
 
-## Prerequisites and blockers
+Phase 1 is not started. The active Nest backend is independently installable
+and buildable; all 45 legacy API operations have been checked against Nest;
+the archived application is intact; and the four npm audit rows are understood.
+The verdict permits Phase 1 **planning/implementation preparation only** under
+the documented decision gates below. It does not approve API changes, data
+migration, dependency upgrades, production cutover or PostgreSQL installation.
 
-| Item | Current evidence / decision needed |
+## Evidence
+
+| Objective | Verification |
 | --- | --- |
-| Legacy business source | Retained at `migration-reference/`; no business logic removed. Static inventory complete; no legacy executable tests. |
-| Bills/Terms | Retained models/repositories; no routes, controllers, services or Nest/Prisma/ETL counterpart. Business owner must decide whether to implement or explicitly retire. |
-| User administration | Legacy list/update/delete are missing in Nest; registration and role policy differ. Confirm intended UX, ownership and edit/delete behavior. |
-| Identity/data migration | Existing bcrypt hashes are copied without Argon2 compatibility; supplier string mappings, order dedup and product base64 need review; run ETL only with approved disposable data. |
-| API consumers | No frontend checkout; route changes, Mongo IDs vs UUIDs, envelopes, dashboard shape and password reset link shape must be coordinated. |
-| PostgreSQL 18 | Selected/documented major version; no live PostgreSQL 18 verification or database writes were performed. The schema check needs `DATABASE_URL` but does not connect. |
-| Prisma baseline | Only manual index SQL is checked in; no initial migration SQL exists. Generate/review baseline in a disposable database before applying anything; do not run seeds or ETL against actual records. |
-| Notifications | WebSocket no handshake authentication/recipient filtering; FCM optional/stub; SMTP failures logged and swallowed. Multi-instance state remains in-memory. |
-| Active package advisories | Fresh npm install reported 4 high-severity advisories; dependency upgrades were not requested and were not performed. Review separately; do not treat the audit count as zero. |
-| Existing configuration | Root `.env` untouched/ignored; active env template is development-only. Production config and records were not changed. Docker/Compose was not run. |
+| Git baseline | Initial `git status --short --branch` was clean on `app-modernisation`; no user changes were overwritten. No commit was created in this review. |
+| Route parity | Static parser found 45 legacy declarations and 45 matrix rows; all 42 counterparts matched Nest controller methods/paths; exactly 3 are missing: list/update/delete users. Nest has 49 controller operations including additions; dev-only `/docs` and `/openapi.json` are registered separately. |
+| Legacy archive | Compared all legacy business files against `HEAD^`: zero content differences and no missing files. The archived `package.json`, `package-lock.json`, `yarn.lock`, `app.js` and `server.js` are byte-content identical to pre-Phase-0 Git; all 60 archived JS files pass `node --check`. No legacy runtime/DB was started. |
+| Wrapper and locks | Root `package.json` is a private wrapper with no dependencies; root lock has one root package entry. It delegates build/lint/test/Prisma/OpenAPI/ETL commands to `nestjs-backend`. Root `npm run build`, `npm run lint` and `npm run prisma:validate` passed. The archived npm lock is v3 and `children-cloud-backend`; archived Yarn lock is v1. The active npm lock resolves Prisma CLI/client `6.19.3`, matching manifest `^6.19.3`. |
+| Independent Nest installation | `cd nestjs-backend; npm ci` passed, generated Prisma Client `6.19.3`, and audited 380 packages. The npm output reported 4 high package rows; no packages were changed. |
+| Independent build/lint/tests | `npm run build` and `npm run lint` passed; `npm test` passed **22/22 across 7 files**. Tests mock Prisma/PG; the listening Supertest case is not a live external integration. |
+| Prisma validation | Root wrapper and active package both validated the schema with a disposable `DATABASE_URL`; Prisma reports valid without connecting. No PostgreSQL installation or live verification was performed. |
+| Dependency security | Full npm audit: 4 high package rows, 2 distinct CVEs; production-only `npm audit --omit=dev`: zero. GitHub advisory scan corroborates both CVEs. See [security review](DEPENDENCY_SECURITY_REVIEW.md); no force upgrade was applied. |
+| Migration script | Reviewed statically only; not executed. The script is retained; no database records were modified. See [reconciliation contract](MONGO_POSTGRES_RECONCILIATION.md). |
 
-## Validation
+## Remaining gaps and business decisions
 
-Commands are run from `nestjs-backend/` unless noted. PostgreSQL 18, MongoDB,
-MinIO and Mailpit data/records were not modified. Existing tests use mocked
-Prisma/PG; the listening Supertest test is an in-process mock-backed E2E test,
-not live external-service integration.
+| ID | Decision / blocker | Disposition for Phase 1 |
+| --- | --- | --- |
+| B1 | Three missing user operations: list, general update and delete. Old list exposes password/refresh token; old update allows un-hashed password and role edits. | Confirm whether all are required and which roles may administer others; approve safe DTOs, field-level authorization and soft-delete/FK policy. Recommended canonical paths align with existing auth role PATCH: `GET /api/v1/auth/users`, `PUT /api/v1/auth/users/:id`, `DELETE /api/v1/auth/users/:id`. No endpoint was added. |
+| B2 | Bills/Terms: models and repositories exist; no routes/services/controllers, Nest module, Prisma model or ETL support. | Business owner must decide retain/archive, explicit retirement, or implement. Check actual Mongo collection/data and external consumers before deciding; no assumption of obsolescence. |
+| B3 | Old `/order` overwrites supplier with manager user ID and never sets manager; `/orderNew` sets manager and preserves supplier. Both share Mongo `Order`. | Approve canonical behavior and treatment of historical misassigned records. Do not silently repair IDs or choose a supplier without evidence. |
+| B4 | Identity, supplier references and images are migration blockers: bcrypt vs Argon2, supplier labels/unresolved IDs, and base64 bytes not transferred. | Choose lazy bcrypt verification/re-hash versus forced reset; approve supplier alias rules and image/object policy. No migration may start until these are resolved. |
+| B5 | API client contracts differ: paths, IDs, DTOs, auth transport, list shapes, dashboard, roles and response envelopes. | Confirm client adaptation/aliases vs migration, plus role ownership and whether missing user admin endpoints must ship before client cutover. Do not implement unapproved API changes. |
+| B6 | Prisma migration baseline and live data validation are absent. | Later, generate/review baseline and exercise disposable data only with approval. PostgreSQL installation/configuration is explicitly not part of this review; absence of a live PostgreSQL 18 instance is not a blocker to planning Phase 1. |
+| B7 | npm has 4 high package rows (2 underlying advisories) in dev/CLI tooling; production-only audit is clean. | Do not force `prisma@8.0.1`: the current Prisma 6 client is not a verified 8 counterpart, and Prisma 7.10.1 still pins vulnerable `effect@3.20.0`. Approve a compatible patch/override or major migration separately; see security review. |
+| B8 | ETL currently reports false dry-run equality, silently skips/merges some records, and lacks comprehensive relationship/inventory/financial reconciliation. | Implement/verify the proposed report contract in a later authorized phase; block live execution until all critical mismatches are resolved or explicitly signed off. |
 
-| Check | Result |
-| --- | --- |
-| Root wrapper lock regeneration (`npm install --package-lock-only --ignore-scripts`) | Passed; one package, zero vulnerabilities for the dependency-free wrapper. |
-| Active dependency install (`npm --prefix nestjs-backend install`) | Passed; 380 audited packages and 4 high advisories reported. The unused `drizzle-orm` dependency was removed. |
-| Fresh install (`npm ci`, via runtime validation) | Initial clean install failed to generate Prisma client; explicit `postinstall: prisma generate` was added, then clean-install client generation verified. |
-| TypeScript build (`npm run build`) | Passed after Prisma client generation. |
-| Lint (`npm run lint`) | Passed; oxlint did not report failures. |
-| Unit/in-process integration/E2E tests (`npm test`) | Passed: 22 tests, 7 files. |
-| Prisma validation (`npm run prisma:validate`) | Passed with disposable local `DATABASE_URL`; Prisma reports schema valid, no DB connection made. |
-| HTTP startup (`npm start`, compiled entry) | `/` returned HTML; `/health` returned HTTP 200 with disconnected dependency details. No live PostgreSQL/MinIO/Mailpit verification. |
-| Runtime plan (`.tsupgrader/runtime-validation/eval-plan.json`) | Passed: 6/6 assertions; build, lint, 22 tests, Prisma validation, `/` and `/health`. Initial dev probes exposed tsx decorator-metadata incompatibility; dev now builds with TypeScript and watches compiled output, independently verified on port 5108. |
-| Legacy runtime, seed, ETL, migrations | Not run; would touch MongoDB/PostgreSQL or need approval and disposable data. |
+## Phase 1 entry criteria
 
-## Phase 1 boundaries
+1. Use the [API inventory](LEGACY_API_INVENTORY.md), [parity matrix](API_PARITY_MATRIX.md)
+   and [gap register](LEGACY_FUNCTIONALITY_GAPS.md) as the source of requirements.
+2. Assign owners for B1-B5 and record approvals before implementing their
+   dependent API/business behavior; B2 must have an explicit disposition before
+   any Bills/Terms implementation or retirement.
+3. Keep Phase 1 changes scoped to an approved task list; do not modify production
+   config, execute ETL or upgrade packages as an implicit side effect.
+4. Before any migration rehearsal, provide disposable Mongo/PostgreSQL datasets
+   and approved read-only/reporting access; PostgreSQL installation is separate
+   and not authorized by this review.
+5. Use the [reconciliation contract](MONGO_POSTGRES_RECONCILIATION.md) to require
+   independently measured counts, relationships, inventory and financial totals.
+6. For dependency fixes, approve a compatible strategy from the
+   [security review](DEPENDENCY_SECURITY_REVIEW.md), then rerun audit, Prisma
+   generation/validation, build and tests. No force upgrades now.
 
-1. Confirm Bills/Terms and required user-administration functionality with
-   business owners; do not assume old template origin means obsolete.
-2. Agree the API compatibility strategy (aliases/adapters vs client migration),
-   identity and old password cutover, and order data reconciliation.
-3. Generate/review a Prisma migration baseline and exercise ETL dry-run and
-   data reconciliation against approved disposable copies only.
-4. Add focused parity tests for the confirmed missing/partial behavior;
-   validate against a real PostgreSQL 18 instance before production decisions.
-
-No Phase 1 code, data migration, production configuration changes or database
-record modifications were performed in this phase.
+Production cutover is **not ready**: live PostgreSQL 18, Mongo snapshot/ETL,
+object storage, SMTP, client integration and operational security remain
+unverified. No Phase 1 code, dependency upgrade, migration execution, database
+record change, PostgreSQL installation or Docker/Compose operation was performed.

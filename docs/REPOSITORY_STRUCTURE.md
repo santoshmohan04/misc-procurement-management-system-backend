@@ -70,6 +70,9 @@ All paths below were moved without rewriting legacy business source:
 - `.github/modernize/rearchitecture/artifacts/` contains machine-readable
   architecture contracts and a per-surface implementation guide. The public
   Phase 0 inventories and decisions are in `docs/`.
+- Closure reviews are in `docs/DEPENDENCY_SECURITY_REVIEW.md` and
+  `docs/MONGO_POSTGRES_RECONCILIATION.md`; readiness gates are in
+  `docs/MIGRATION_READINESS.md`.
 
 ## Active dependency mapping
 

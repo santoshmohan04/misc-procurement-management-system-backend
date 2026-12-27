@@ -10,6 +10,13 @@ method/path combinations if counting both mounts. No Bills or Terms router
 exists. `routes/delivery.route.js` is the OrderNew router, not a separate
 Delivery model route.
 
+Closure verification: a static route-parser comparison found **45 legacy
+operations / 45 matrix rows / 49 Nest controller operations**, no unmatched
+documented counterpart and exactly three missing legacy operations. The Nest
+count includes new routes and excludes the runtime-registered `/docs` and
+`/openapi.json`; the standalone `GET /` page is not one of the 45 API rows.
+This verifies route existence, not business behavior or live data parity.
+
 `auth` means Bearer JWT checked by `middleware/auth.middleware.js`. `any`
 means any authenticated user, not an anonymous endpoint. `manager roles` means
 `SITE_MANAGER`, `SENIOR`, `PROCUREMENT`. `all roles` adds `SUPPLIER`.
@@ -23,8 +30,8 @@ means any authenticated user, not an anonymous endpoint. `manager roles` means
 | POST | `/user/login` | public | `loginUser`: bcrypt, access/refresh JWT |
 | POST | `/user/refresh` | public | `refreshTokenController`: validates stored refresh token |
 | GET | `/user/me` | any | `viewProfile`: currently authenticated user |
-| GET | `/user` | manager roles | `getUsersController`: unpaginated list |
-| PUT | `/user/:id` | any | `updateUserController`: arbitrary update fields |
+| GET | `/user` | manager roles | `getUsersController`: unpaginated `User.find()`; no projection excludes password or refresh token |
+| PUT | `/user/:id` | any | `updateUserController`: arbitrary update fields, including role/password/supplier; no password hashing |
 | DELETE | `/user/:id` | SITE_MANAGER, SENIOR | `deleteUserController`: hard delete |
 | POST | `/supplier` | any | `createSupplier`: Joi; creates supplier |
 | GET | `/supplier` | any | `getSuppliers`: unpaginated list |
@@ -36,7 +43,7 @@ means any authenticated user, not an anonymous endpoint. `manager roles` means
 | GET | `/product/supplier` | any | `getProductSupplierController`: own supplier |
 | PUT | `/product/:id` | all roles | `updateProductController`: unrestricted fields |
 | DELETE | `/product/:id` | all roles | `deleteProductController`: hard delete |
-| POST | `/order` | any; service only SITE_MANAGER | `createOrder`: validates Joi and overwrites supplier with `user._id` |
+| POST | `/order` | any; service only SITE_MANAGER | `createOrder`: validates Joi and overwrites the required supplier with `user._id`; does not assign manager |
 | GET | `/order` | any | `getOrders`: unpaginated, populated manager/supplier |
 | GET | `/order/:orderId` | any | `getOrder`: Joi ID, populated manager/supplier |
 | PUT | `/order/:orderId` | any | `updateOrder`: Joi fields, no role check in service |
@@ -86,3 +93,19 @@ can discard them. The legacy code includes SMTP only for password recovery.
 Product `image` is a Mongo string, allowing base64/URL; no multipart upload
 middleware or S3 integration exists. Bills/Terms are retained, not labeled
 obsolete; they have no exposed business workflow in this checkout.
+
+## Three missing user-management operations
+
+| Legacy operation | Current Nest equivalent | Recommended implementation requirements |
+| --- | --- | --- |
+| `GET /user` | None; `GET /api/v1/auth/me` is only a claims/profile subset | Recommend `GET /api/v1/auth/users` for `SITE_MANAGER`, `SENIOR`, `PROCUREMENT`; paginate/filter; return a safe DTO excluding `passwordHash`, tokens and internal secrets. Confirm whether SITE_MANAGER can list all users. |
+| `PUT /user/:id` | None; `PATCH /api/v1/auth/users/:id/role` only assigns role/supplier | Recommend `PUT /api/v1/auth/users/:id`: authenticated self-service for explicit profile fields and a separately authorized admin policy for cross-user edits. Whitelist `name`, `nic`, `mobile`, `department`, `siteName`; treat email change as verified/unique, password as reset-only and role/supplier as admin-only. Reject unknown fields; never preserve raw legacy updates. |
+| `DELETE /user/:id` | None; Prisma `User.deletedAt` exists | Recommend `DELETE /api/v1/auth/users/:id`: preserve legacy `SITE_MANAGER`/`SENIOR` only if approved, otherwise choose explicit admin roles; block self/last-admin deletion; prefer soft deletion, revoke sessions and decide FK/ownership behavior. Never return secrets. |
+
+Legacy list and update are not safe contracts to reproduce literally:
+`repository/user.repository.js` returns password/refresh token in `getUsers`
+and `findByIdAndUpdate` does not hash passwords or restrict roles. The Nest
+role-assignment route is `SENIOR`/`PROCUREMENT` only and revokes sessions; its
+policy is separate from the old delete roles. Proposed endpoint names are
+recommendations, not implemented aliases. See [gaps](LEGACY_FUNCTIONALITY_GAPS.md)
+for decisions and [readiness](MIGRATION_READINESS.md) for the approval gate.
