@@ -80,3 +80,31 @@ Active README, Prisma guide/index documentation, migration readiness documentati
 - No test suite, Docker command, database migration, seed, or MongoDB ETL was run.
 
 No application behavior, dependencies, Prisma schema, migration logic, OpenAPI asset, or generated client asset changed in Phase 4.
+
+## Phase 5 — Environment and Git cleanup (2026-12-27)
+
+### Environment files
+
+- Root `.env` remains present, ignored, and untracked. It is 609 bytes, matching the initial Phase 1 listing, and no phase command wrote to it. Its contents were not opened or printed.
+- Root `.env.example` is tracked and line-for-line equal to the current root baseline. Git history/move state identifies it as the active backend example moved to root; its contents were not printed.
+- The example contains every key in `src/config/env.ts` (23 names): `NODE_ENV`, `PORT`, `APP_VERSION`, `LOG_LEVEL`, `CORS_ORIGINS`, `DATABASE_URL`, `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_BUCKET`, `SMTP_HOST`, `SMTP_PORT`, `MAILPIT_HTTP_URL`, `THROTTLE_TTL_MS`, `THROTTLE_LIMIT`, `IDEMPOTENCY_TTL_MS`, `JWT_ACCESS_SECRET`, `JWT_ACCESS_TTL`, `JWT_REFRESH_SECRET`, `JWT_REFRESH_TTL_DAYS`, `COOKIE_SECURE`, `CLIENT_URL`, and `EMAIL_FROM`.
+- No conflicts exist between those names and the active config schema. `MONGODB_URI` (optional override; migration script has a local default) and `UI_SEED_PASSWORD` (optional seed override; seed has a fallback) are additional names used only by auxiliary scripts and are not in the central env schema/example. Neither is required for normal backend startup. No secret values were copied or documented.
+
+### Git ignore changes
+
+Root `.gitignore` now excludes `node_modules/`, `dist/`, `build/`, `coverage/`, generic `cache/` and `.cache/` directories, `.turbo/`, `.vite/`, `.parcel-cache/`, TypeScript build info, `logs/`, common runtime `*.log` files, `.env`, and `.env.*`. `!.env.example` keeps the active example trackable. Existing `.idea/`, `.vscode/`, `migration-report.json`, and tsupgrader runtime/plan rules were preserved.
+
+The unneeded root `dist/` produced by Phase 4 verification and the pre-existing ignored nested standalone runtime result were removed. Root `node_modules/` remains because Phase 3 `npm ci` intentionally installed the authoritative dependencies. No tracked generated application asset was removed.
+
+### Repository ownership and legacy archive
+
+- One active root `package.json` and one root `package-lock.json` exist. There are no active manifests under `nestjs-backend/`; the remaining package files in `migration-reference/` belong to the archived application and were left unchanged.
+- No node_modules, dist, coverage, cache, or log paths are tracked by Git.
+- `git diff -- migration-reference` is empty and `git status -- migration-reference` reports no changes or untracked additions. Archived source and assets match the current Git baseline.
+- Root `.env` is not tracked. Root `.env.example` is tracked.
+
+### Tracked/untracked state and warnings
+
+- Phase 5 adds no untracked project files. `.gitignore` is the only file intentionally edited in this phase; the restructuring report is updated with this record.
+- No Git ownership warning remains when Git commands use the command-scoped safe-directory setting. Git may emit its existing LF-to-CRLF working-copy normalization notice for `.gitignore` on this Windows checkout; `git diff --check` reports no whitespace errors.
+- No commit or push was made.
