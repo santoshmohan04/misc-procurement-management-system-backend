@@ -1,17 +1,33 @@
-# Migration readiness (Phase 0 closure)
+# Migration readiness and cutover status
 
-## Final verdict
+## Current repository restructuring status (2026-12-28)
 
-**READY FOR PHASE 1 WITH DOCUMENTED BUSINESS DECISIONS**
+The repository restructuring is complete: root is the only active NestJS backend,
+`nestjs-backend/` is absent, and root `npm ci`, Prisma generation and schema validation (using a process-only\n`DATABASE_URL`),
+build, lint, tests, OpenAPI/client generation, and development startup were
+verified. Tests use PostgreSQL/Prisma mocks; no live PostgreSQL or external
+service connectivity was verified. Formatting still fails on eight TypeScript
+files and npm install reported four high-severity advisories. See the [final
+restructuring report](PHASE_1_REPOSITORY_RESTRUCTURING_REPORT.md) for evidence.
 
-Phase 1 is not started. The active Nest backend is independently installable
-and buildable; all 45 legacy API operations have been checked against Nest;
-the archived application is intact; and the four npm audit rows are understood.
-The verdict permits Phase 1 **planning/implementation preparation only** under
-the documented decision gates below. It does not approve API changes, data
-migration, dependency upgrades, production cutover or PostgreSQL installation.
+Production/data cutover is not ready. No migration or seed was run. The business,
+identity, API contract, reconciliation, and live-service decision gates below
+remain applicable.
 
-## Evidence
+## Phase 0 verdict (historical)
+
+This section and its evidence table record the pre-restructuring Phase 0
+snapshot. References to a root wrapper and nested `nestjs-backend/` describe
+that earlier state, not the current package layout.
+
+**Historical verdict: READY FOR PHASE 1 WITH DOCUMENTED BUSINESS DECISIONS**
+
+At the time of the Phase 0 review, Phase 1 had not started. The verdict permitted
+planning/implementation preparation only under the documented decision gates;
+it did not approve API changes, data migration, dependency upgrades, production
+cutover, or PostgreSQL installation.
+
+## Phase 0 evidence snapshot (historical)
 
 | Objective | Verification |
 | --- | --- |
@@ -38,14 +54,14 @@ migration, dependency upgrades, production cutover or PostgreSQL installation.
 | B7 | npm has 4 high package rows (2 underlying advisories) in dev/CLI tooling; production-only audit is clean. | Do not force `prisma@8.0.1`: the current Prisma 6 client is not a verified 8 counterpart, and Prisma 7.10.1 still pins vulnerable `effect@3.20.0`. Approve a compatible patch/override or major migration separately; see security review. |
 | B8 | ETL currently reports false dry-run equality, silently skips/merges some records, and lacks comprehensive relationship/inventory/financial reconciliation. | Implement/verify the proposed report contract in a later authorized phase; block live execution until all critical mismatches are resolved or explicitly signed off. |
 
-## Phase 1 entry criteria
+## Next-phase decision gates
 
 1. Use the [API inventory](LEGACY_API_INVENTORY.md), [parity matrix](API_PARITY_MATRIX.md)
    and [gap register](LEGACY_FUNCTIONALITY_GAPS.md) as the source of requirements.
 2. Assign owners for B1-B5 and record approvals before implementing their
    dependent API/business behavior; B2 must have an explicit disposition before
    any Bills/Terms implementation or retirement.
-3. Keep Phase 1 changes scoped to an approved task list; do not modify production
+3. Keep follow-up API and business changes scoped to an approved task list; do not modify production
    config, execute ETL or upgrade packages as an implicit side effect.
 4. Before any migration rehearsal, provide disposable Mongo/PostgreSQL datasets
    and approved read-only/reporting access; PostgreSQL installation is separate
@@ -56,7 +72,4 @@ migration, dependency upgrades, production cutover or PostgreSQL installation.
    [security review](DEPENDENCY_SECURITY_REVIEW.md), then rerun audit, Prisma
    generation/validation, build and tests. No force upgrades now.
 
-Production cutover is **not ready**: live PostgreSQL 18, Mongo snapshot/ETL,
-object storage, SMTP, client integration and operational security remain
-unverified. No Phase 1 code, dependency upgrade, migration execution, database
-record change, PostgreSQL installation or Docker/Compose operation was performed.
+Production cutover remains **not ready**: live PostgreSQL 18, Mongo snapshot/ETL, object storage, SMTP, client integration, and operational security remain unverified. Repository restructuring and local verification are complete, but no migration execution, database record change, PostgreSQL installation, or Docker/Compose operation was performed.

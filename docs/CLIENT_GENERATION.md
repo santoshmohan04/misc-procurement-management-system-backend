@@ -1,34 +1,47 @@
-# Frontend & Mobile Client Generation Guide
+# Client Generation Guide
 
-The NestJS 12 backend exports a standard OpenAPI 3.0 specification at `GET /openapi.json` and via `npm run openapi:export`.
+The active NestJS backend exports an OpenAPI 3.0 document at `GET /openapi.json`
+and writes the specification to the root `openapi.json` with
+`npm run openapi:export`.
 
-## 1. Generate Typed TypeScript Models (`openapi-typescript`)
+## Current generated artifact
 
 ```bash
-# 1. Export latest OpenAPI schema
 npm run openapi:export
-
-# 2. Generate TypeScript types
 npm run clients:generate
-# Output: generated/api-types.ts
 ```
 
-For full React Query / Angular / Axios hooks, you can alternatively use **Orval**:
+The current custom generator writes `generated/api-types.ts` from root
+`openapi.json`. It records operation paths and schema names, but response
+payloads are typed as `unknown` and schema properties as
+`Record<string, unknown>`. Treat it as a lightweight path/schema index, not a
+fully typed API client. The tracked generated file is produced by this script;
+keep it in sync by running the command after an intentional OpenAPI change.
+
+The lockfile includes `openapi-typescript`, but its CLI currently fails before
+startup in this installed toolchain: `npm exec -- openapi-typescript --help`
+throws a `TypeError` while reading `ts.factory`. Do not rely on that CLI until
+the compatibility issue is resolved. No dependency change was made during this
+document review.
+
+For generated React Query, Angular, or Axios clients, Orval is another option.
+It is not part of the locked dependency set, so install/pin it deliberately
+before relying on it in automation:
 
 ```bash
 npx orval --input ./openapi.json --output ./generated/orval-client.ts
 ```
 
----
+## Client integration patterns
 
-## 2. Client Integration Patterns
+### Angular (SPA — cookie transport)
 
-### Angular (SPA — Cookie Transport)
+- Set `withCredentials: true` in an `HttpInterceptorFn` so the `HttpOnly`
+  `refresh_token` cookie is sent to `/api/v1/auth/refresh`.
+- Send `X-Client-Platform: web` on auth requests and copy the `csrf_token`
+  cookie into the `X-CSRF-Token` header on mutating requests.
 
-- Set `withCredentials: true` in an `HttpInterceptorFn` so the `HttpOnly` `refresh_token` cookie is sent to `/api/v1/auth/refresh`.
-- Send `X-Client-Platform: web` on auth requests and copy the `csrf_token` cookie into the `X-CSRF-Token` header on mutating requests.
-
-### React (SPA — `openapi-fetch` + Cookie Transport)
+### React (SPA — cookie transport)
 
 ```ts
 import createClient from "openapi-fetch";
@@ -41,14 +54,19 @@ export const api = createClient<paths>({
 });
 ```
 
-### Ionic (Capacitor — Mobile Bearer Transport)
+The checked-in lightweight `paths` interface has unknown response payloads;
+use a field-level generated types file when compile-time response typing is
+required.
 
-- Store `accessToken` and `refreshToken` in `@capacitor/preferences` (or secure storage).
-- Send `X-Client-Platform: mobile` and `deviceInfo` on `/api/v1/auth/login` and `/api/v1/auth/refresh`.
+### Ionic / Capacitor (mobile bearer transport)
+
+- Store access and refresh tokens in secure storage.
+- Send `X-Client-Platform: mobile` and `deviceInfo` on login/refresh.
 - Attach `Authorization: Bearer <accessToken>` on protected calls.
 
-### React Native (Expo — Mobile Bearer Transport + Idempotency)
+### React Native / Expo (mobile bearer transport + idempotency)
 
 - Persist tokens in `expo-secure-store`.
 - Send `X-Client-Platform: mobile` on login/refresh.
-- Include `Idempotency-Key: <uuid>` on `POST /api/v1/orders` and `POST /api/v1/payments` so flaky mobile retries are safely deduplicated.
+- Include `Idempotency-Key: <uuid>` on `POST /api/v1/orders` and
+  `POST /api/v1/payments` so retries can be deduplicated.

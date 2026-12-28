@@ -27,7 +27,8 @@ application install.
   `prisma/migrations/manual_search_indexes.sql`, and `prisma/README.md` are
   active root paths. The schema and SQL contents are preserved by the move.
 - `openapi.json` and `generated/api-types.ts` are tracked generated assets.
-  They were moved without regeneration.
+  Phase 6 re-exported OpenAPI with 33 paths/14 schemas and regenerated types
+  with 33 path entries/14 schema entries.
 - `docs/historical/backend-compose.postgres17.yml` retains the old PostgreSQL 17
   Compose example after the backend directory was removed. It is historical and
   non-authoritative; it was not run.

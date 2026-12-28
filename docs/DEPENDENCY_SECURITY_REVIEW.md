@@ -1,5 +1,11 @@
 # Dependency security review (Phase 0)
 
+> **Historical Phase 0 snapshot.** The audit command below ran before the backend
+> moved to root. A root `npm ci` in Phase 6 still reported four high-severity
+> package advisories, but a full `npm audit` was not rerun then. Treat the
+> detailed affected versions and remediation notes below as the Phase 0
+> evidence, not a live registry status. No automatic fix or upgrade was run.
+
 ## Evidence and exposure
 
 Command: `npm --prefix nestjs-backend audit --json`. The npm registry reported

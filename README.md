@@ -6,21 +6,32 @@ application remains under `migration-reference/` as historical reference code.
 
 ## Develop and run
 
-Use Node.js 24 (the dependency set supports Node 20.19+, 22.12+, or 24+;
-the checkout was validated with Node 24) and npm. Start PostgreSQL 18
+Use Node.js 24 (the declared dependency set supports Node 20.19+, 22.12+, or
+24+; the checkout was validated with Node 24) and npm. Start PostgreSQL 18
 independently with an existing or native service. Docker/Compose is not
 required by this project workflow.
 
 ```bash
-npm install
-cp .env.example .env
-npm run dev
+npm ci
 ```
 
-On PowerShell use `Copy-Item .env.example .env`. Set `DATABASE_URL` in your
-local `.env`; never commit it. For a disposable development database only,
-review the schema and indexes in [the Prisma guide](prisma/README.md). Do not
-apply changes or seed a shared/production database without approval.
+Create a local `.env` from `.env.example` only if `.env` does not already
+exist. On PowerShell:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+On POSIX shells:
+
+```bash
+test -e .env || cp .env.example .env
+```
+
+Set `DATABASE_URL` for your own PostgreSQL 18 instance in `.env`; never commit
+it. Do not overwrite an existing local `.env` with the example. For a disposable development database only, review the schema and indexes in
+[the Prisma guide](prisma/README.md). Do not apply changes or seed a
+shared/production database without approval.
 
 The default port is `5000`: `http://localhost:5000/`.
 `GET /health` checks PostgreSQL, MinIO, and Mailpit; only PostgreSQL is needed
@@ -29,6 +40,7 @@ is a local option); email needs SMTP (Mailpit is a local option). `/docs` and
 `/openapi.json` are available outside production.
 
 ```bash
+npm run dev
 npm run build
 npm start
 npm run lint
