@@ -28,9 +28,9 @@ application install.
   active root paths. The schema and SQL contents are preserved by the move.
 - `openapi.json` and `generated/api-types.ts` are tracked generated assets.
   They were moved without regeneration.
-- `docker-compose.yml` remains in `nestjs-backend/` as a historical local
-  example. It names PostgreSQL 17, while current project documentation targets
-  PostgreSQL 18. It was not run or promoted to active configuration.
+- `docs/historical/backend-compose.postgres17.yml` retains the old PostgreSQL 17
+  Compose example after the backend directory was removed. It is historical and
+  non-authoritative; it was not run.
 - `.tsupgrader/runtime-validation/eval-plan.json` was moved to the root
   `.tsupgrader/runtime-validation/`; ignored temporary runtime results were
   excluded.

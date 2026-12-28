@@ -154,3 +154,69 @@ All commands below ran from the repository root. No migrations, seed scripts, Mo
 
 - `npm ci`, Prisma generation, build, OpenAPI export, and client generation created/updated only ignored install/build output and the requested tracked generated assets. No application source, business behavior, schema, migration logic, dependency manifest, or lockfile was changed by Phase 6.
 - Test output includes transient generated auth tokens in request logs; none are copied into this report.
+
+## Phase 7 — Final repository structure and integrity audit (2026-12-28)
+
+### Final directory tree
+
+```text
+repository-root/
+├── src/                         active NestJS source
+├── prisma/                      schema, seed utility, search-index SQL, guide
+├── scripts/                     dev watcher, client generator, Mongo ETL utility
+├── test/                        Vitest unit/application/e2e suites
+├── generated/                   tracked API types
+├── docs/
+│   └── historical/
+│       └── backend-compose.postgres17.yml  retained historical Compose file
+├── migration-reference/         preserved archived Express/Mongoose application
+├── node_modules/                local npm-ci output, ignored
+├── openapi.json                 tracked OpenAPI output
+├── package.json                 active NestJS manifest
+├── package-lock.json            active NestJS lockfile
+├── .env                         local ignored file, untracked
+└── .env.example                 tracked active backend example
+```
+
+Root active configuration also includes `.gitignore`, `.oxlintrc.json`, `.prettierignore`, `.prettierrc`, `tsconfig.json`, and `vitest.config.ts`. `nestjs-backend/` no longer exists. The PostgreSQL 17 Compose file was moved unchanged to `docs/historical/backend-compose.postgres17.yml`; its hash was verified across the move. No legacy file was deleted.
+
+### Package configuration
+
+- Root package and lock both identify `misc-procurement-management-system-backend`; the root scripts are the direct NestJS scripts, not wrapper delegates.
+- No active nested NestJS package manifests remain. `migration-reference/package.json` and its lockfile remain as archived-project manifests.
+- No `nestjs-backend/` reference remains in the active manifests or scripts.
+
+### Path references
+
+A final search found no old-path references in active source, scripts, package/config files, `.github/`, or `.husky/`. Remaining references are historical documentation only: `docs/ARCHITECTURE.md`, `docs/CODEBASE_OVERVIEW.md`, `docs/AUDIT_REPORT.md`, `docs/PHASE_1_REPOSITORY_INSPECTION.md`, and this restructuring report. The three older architecture/audit documents are labeled historical; the Phase 1 reports preserve prior path/state evidence and include later execution records.
+
+### Legacy preservation
+
+`git diff -- migration-reference` is empty, and Git status reports no changes under `migration-reference/`. Archived source and assets remain present.
+
+### Generated and runtime files
+
+- Root `node_modules/` exists as local output from `npm ci`; it is ignored. The nested dependency tree was not moved.
+- Root `dist/` exists as ignored TypeScript build output; `coverage/` is absent and ignored.
+- No node_modules, dist, or coverage path is tracked.
+- `openapi.json` and `generated/api-types.ts` remain tracked. Phase 6 export/generation produced structurally valid output with 33 paths/46 operations/14 schemas and 33 generated path entries/14 schema entries respectively.
+- `.env` is not tracked and matches the 609-byte size recorded at initial inspection. `.env.example` is tracked. No secret values were printed.
+
+### Git status
+
+The final `git status --short --branch` before this report update showed branch `app-modernisation...origin/app-modernisation` and:
+
+```text
+ M docs/REPOSITORY_STRUCTURE.md
+ D nestjs-backend/docker-compose.yml
+?? docs/historical/
+```
+
+This report update also makes `docs/PHASE_1_REPOSITORY_RESTRUCTURING_REPORT.md` modified. No commit or push was made. `git diff --check` reported no whitespace errors.
+
+### Outstanding issues
+
+- `npm run format:check` still reports 8 existing TypeScript formatting violations (listed in Phase 6); no format write was run.
+- npm reported four high-severity dependency advisories during `npm ci`; no dependency upgrades or audit fixes were performed.
+- The client generator emits generic response/schema types (`unknown` and `Record<string, unknown>`); its limitation is recorded in Phase 6.
+- No live PostgreSQL, MinIO, or Mailpit connectivity was tested. The server root route started and returned HTTP 200; health checks were not claimed as passing.
