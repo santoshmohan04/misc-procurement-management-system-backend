@@ -1,23 +1,22 @@
-# Dependency security review (Phase 0)
+# Dependency security review
 
-> **Historical Phase 0 snapshot.** The audit command below ran before the backend
-> moved to root. A root `npm ci` in Phase 6 still reported four high-severity
-> package advisories, but a full `npm audit` was not rerun then. Treat the
-> detailed affected versions and remediation notes below as the Phase 0
-> evidence, not a live registry status. No automatic fix or upgrade was run.
+Cross-checked 2026-12-30 from repository root using Node 22.22.3 / npm 10.9.8.
+Both `npm audit --json` and `npm audit --omit=dev --json` returned **4 high,
+0 critical, 0 moderate, 0 low** package rows and **2 distinct advisories**.
+The earlier Phase 0 production-only audit reported zero; that observation is
+historical and is superseded by this root checkout. No fix or upgrade was run.
 
 ## Evidence and exposure
 
-Command: `npm --prefix nestjs-backend audit --json`. The npm registry reported
-**4 high, 0 critical, 0 moderate, 0 low** package rows; the GitHub advisory
-scan found **2 distinct underlying CVEs**. The other two npm rows are
-propagation through `@prisma/config` and `prisma`.
-`npm --prefix nestjs-backend audit --omit=dev --json` returned **0**
-vulnerabilities. `npm --prefix nestjs-backend explain prisma` confirms
-`prisma@6.19.3` is directly declared in `devDependencies`; it is not an
-application runtime import. The active application imports `@prisma/client`,
-whose current version is `6.19.3` and is not one of these findings. No
-application source imports `deepmerge-ts` or `effect`.
+The other two npm rows are propagation through `@prisma/config` and `prisma`.
+`npm ls --omit=dev prisma @prisma/config deepmerge-ts effect` shows
+`@prisma/client@6.19.3 -> prisma@6.19.3 -> @prisma/config@6.19.3` and both
+advisory packages in the production-oriented tree. The CLI is directly
+declared in `devDependencies` and also exposed through the client's peer
+dependency; the lock marks the affected CLI/config subtree `devOptional`.
+Runtime source imports `@prisma/client`, not `deepmerge-ts` or `effect`; this
+is not proof of an exploitable HTTP path, but the current production-only audit
+cannot be described as clean.
 
 | npm row | Resolved / affected range | Underlying advisory / fix | Exposure and risk |
 | --- | --- | --- | --- |
@@ -28,24 +27,25 @@ application source imports `deepmerge-ts` or `effect`.
 
 ## Fix options and risks (no upgrades applied)
 
-- `prisma@7.10.1` and `@prisma/client@7.10.1` are published; CLI engines
+- The earlier Phase 0 registry check found `prisma@7.10.1` and `@prisma/client@7.10.1`; CLI engines
   are `^20.19 || ^22.12 || >=24.0`. But published `@prisma/config@7.10.1`
   pins `deepmerge-ts@8.0.2` (clears one finding) and `effect@3.20.0` (still
-  vulnerable). A Prisma 7 move alone is therefore **not** a verified complete
+  vulnerable at that snapshot). A Prisma 7 move alone is therefore **not** a verified complete
   fix; the other advisory would still need an approved compatible dependency
   resolution. It also changes the Prisma major line: verify generated client,
   schema configuration, migrations, and seed/ETL tooling together.
-- npm suggests `prisma@8.0.1`; it is published and declares Node
+- The current npm audit still suggests `prisma@8.0.1`; the Phase 0 check found it published and declaring Node
   `^22.18.0 || ^24.11.0 || >=26.0.0`. Registry checks found no
-  `@prisma/client@8.0.1` or `@prisma/config@8.0.1`; the 8 CLI package is
+  `@prisma/client@8.0.1` or `@prisma/config@8.0.1` at that time; the 8 CLI package was
   described as a CLI for ORM/Composer/Developer Platform, with a different
-  dependency set. Do not assume it is a drop-in replacement for the existing
+  dependency set. Recheck published counterparts before any upgrade; do not assume it is a drop-in replacement for the existing
   `@prisma/client` 6 generator or that `npm audit fix --force` is safe.
 - Published patched transitive versions include `deepmerge-ts@8.0.0` and
   `effect@3.22.1`; an approved targeted override could be explored if it
   remains compatible with Prisma 6's exact pins. Do not apply a broad or
-  forced override in Phase 0; test CLI/config parsing, Prisma generation,
+  forced override; test CLI/config parsing, Prisma generation,
   schema validation, build and tests before accepting it.
 - Keep Prisma CLI/client major versions aligned if a migration is approved.
-  Production-only audit is clean today; dev/CI/tooling risk remains. No
-  manifests, lockfiles or dependency versions were changed in this review.
+  Production-only audit is not clean in this checkout; dev/CI/tooling and
+  dependency-tree exposure remain. No manifest or dependency version was changed
+  as part of this documentation review.

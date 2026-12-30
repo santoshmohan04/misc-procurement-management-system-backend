@@ -9,7 +9,7 @@
 | `scripts/` | Development watcher, client generator, and Mongo-to-Postgres migration utility. |
 | `test/` | Vitest unit, application, and e2e specifications. |
 | `generated/`, `openapi.json` | Tracked generated API types and OpenAPI specification. Preserve these assets. |
-| `docs/` | Current migration reviews and retained historical architecture/audit material. |
+| `docs/` | Current architecture/audit, migration and parity reviews, plus the historical restructuring report. |
 | `migration-reference/` | Archived Express/Mongoose application and its own manifests/assets. Preserve it unchanged. |
 | root `package.json`, `package-lock.json` | Authoritative active backend package and lockfile. |
 | `.env` / `.env.example` | Local ignored configuration / tracked example configuration. |
@@ -36,6 +36,10 @@ application install.
   `.tsupgrader/runtime-validation/`; ignored temporary runtime results were
   excluded.
 - The backend-specific client generation guide is now `docs/CLIENT_GENERATION.md`.
+- `docs/ARCHITECTURE.md` describes the active root backend; `docs/AUDIT_REPORT.md`
+  tracks current pending work. The redundant legacy codebase overview and
+  pre-move inspection were removed; their distinct retained evidence is covered
+  by the legacy inventory and `docs/PHASE_1_REPOSITORY_RESTRUCTURING_REPORT.md`.
 
 ## Environment and tooling
 
@@ -46,8 +50,8 @@ tracked tsupgrader plan.
 
 Root `.oxlintrc.json`, `.prettierrc`, `.prettierignore`, `tsconfig.json`, and
 `vitest.config.ts` are the active tooling configuration. `scripts/dev.mjs`
-starts TypeScript watch and Node watch on compiled output; `npm run dev` builds
-first, preserving decorator metadata.
+starts a TypeScript watch process and Node watch on compiled output; `npm run dev`
+builds first, preserving decorator metadata.
 
 The root `.husky/` directory contains Husky runtime shims only; no active hook
 was found. Historical migration decisions and architecture contracts remain

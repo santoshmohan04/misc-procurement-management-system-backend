@@ -8,8 +8,11 @@ obsolete. Both Express prefixes (`/api` and `/api/v1`) are shown once below.
 The active Nest API uses only `/api/v1` and plural/kebab paths.
 
 Closure result: **45/45** legacy API operations are present in this matrix;
-42 have a confirmed Nest route (41 partial and 1 mapped) and 3 are missing. The separate `GET /` page is
-not an API operation. `mapped` means a route exists, not exact wire parity:
+42 have a confirmed Nest route (41 partial and 1 mapped) and 3 are missing.
+The separate `GET /` page is not an API operation; it is shown separately for
+reference. The current controller count is 49 including 3 portal routes; exported
+OpenAPI has 46 operations/33 paths/14 schemas because those portal routes are excluded.
+`mapped` means a route exists, not exact wire parity:
 even reset-password differs in persistence, TTL, email and session behavior.
 For every table row, `:id`, `:orderId`, `:supplierId` are path parameters, not
 literal strings; the legacy IDs are Mongo ObjectIds where validation applies.
@@ -27,7 +30,7 @@ literal strings; the legacy IDs are Mongo ObjectIds where validation applies.
 | `PUT /user/:id` | none | missing | Nest only `PATCH /api/v1/auth/users/:id/role`, not general user editing/self-service |
 | `DELETE /user/:id` | none | missing | No Nest delete/soft-delete user endpoint; schema has `deletedAt` |
 | `POST /supplier` | `POST /api/v1/suppliers` | partial | Nest restricts writes to manager roles; legacy authenticated any; Nest validates via Zod |
-| `GET /supplier` | `GET /api/v1/suppliers` | partial | Nest paginated/search vs legacy array |
+| `GET /supplier` | `GET /api/v1/suppliers` | partial | Nest paginated/search vs legacy array; Nest supplier-role callers are not automatically scoped to their own supplier on this list |
 | `GET /supplier/:supplierId` | `GET /api/v1/suppliers/:id` | partial | UUID vs ObjectId; supplier ownership enforced for SUPPLIER; legacy any authenticated |
 | `PUT /supplier/:supplierId` | `PUT /api/v1/suppliers/:id` | partial | manager roles vs legacy any; UUID; Nest update schema |
 | `DELETE /supplier/:supplierId` | `DELETE /api/v1/suppliers/:id` | partial | Nest soft delete and manager roles; legacy hard delete, any |
@@ -41,21 +44,21 @@ literal strings; the legacy IDs are Mongo ObjectIds where validation applies.
 | `GET /order/:orderId` | `GET /api/v1/orders/:id` | partial | UUID vs ObjectId; Nest supplier ownership; same business read |
 | `PUT /order/:orderId` | `PUT /api/v1/orders/:id` | partial | legacy any authenticated, Joi statuses `PROCEED/INPROGRESS/DELEVERED`; Nest role list, `PROCESSING/IN_PROGRESS/DELIVERED`, status transitions and item field renames |
 | `DELETE /order/:orderId` | `DELETE /api/v1/orders/:id` | partial | manager roles vs legacy any, plus Nest audit and FK behavior |
-| `POST /orderNew` | `POST /api/v1/orders` | partial | Nest stock checks/decrement, unique order number, price snapshots, UUIDs; legacy unchecked items and no stock decrement. Nest does not verify product supplier equals order supplier or reject duplicate product IDs before stock updates |
-| `POST /orderNew/bulk-update` | `POST /api/v1/orders/bulk-update` | partial | legacy allows `requiredDate`, `deliveryAddress`, `deliveredDate`; Nest Zod only `approval`, `status`, `rejectionNote`, `isReceiptPrinted`; Nest transition validation |
+| `POST /orderNew` | `POST /api/v1/orders` | partial | Nest stock checks/decrement, unique order number, price snapshots, UUIDs; legacy unchecked items and no stock decrement. Nest does not verify product supplier equals order supplier or reject duplicate product IDs before stock updates; duplicate items can decrement twice before the unique line insert fails |
+| `POST /orderNew/bulk-update` | `POST /api/v1/orders/bulk-update` | partial | legacy allows `requiredDate`, `deliveryAddress`, `deliveredDate`; Nest Zod only `approval`, `status`, `rejectionNote`, `isReceiptPrinted`; Nest transition validation; it does not check that the orders belong to the caller/manager. |
 | `GET /orderNew` | `GET /api/v1/orders` | partial | legacy Mongo `$text` + `{orders,total,page,limit,pages}`; Nest Prisma `contains` filters + `{items,total,page,limit,pages}`/cursor; no role gate on Nest list, and an unlinked SUPPLIER gets no supplier filter |
 | `GET /orderNew/single/:id` | `GET /api/v1/orders/:id` | partial | UUID and supplier ownership; singular `single` route removed |
 | `GET /orderNew/manager` | `GET /api/v1/orders/manager` | partial | Nest paginated and manager from claims; legacy array |
 | `GET /orderNew/supplier` | `GET /api/v1/orders/supplier` | partial | Nest paginated and linked supplier required; legacy array |
 | `PUT /orderNew/:id` | `PUT /api/v1/orders/:id` | partial | Nest update whitelist, quantity/availability fields, transitions; legacy arbitrary fields incl. items/manager/supplier |
 | `DELETE /orderNew/:id` | `DELETE /api/v1/orders/:id` | partial | hard deletion exists; Nest audit and FK constraints |
-| `POST /deliveryAdvice` | `POST /api/v1/delivery-advices` | partial | Nest infers supplier/manager from order, checks ownership, computes total, and supports PoD metadata; legacy trusts provided IDs and total |
+| `POST /deliveryAdvice` | `POST /api/v1/delivery-advices` | partial | Nest defaults supplier/manager to order values but accepts supplied overrides; for non-supplier callers it does not require them to match the order. It checks ownership of the selected supplier, not explicitly the order's supplier; it computes total and supports PoD. Legacy trusts provided IDs and total. |
 | `GET /deliveryAdvice` | `GET /api/v1/delivery-advices` | partial | Nest pagination and linked-supplier scoping vs legacy array; unlinked SUPPLIER gets no filter in service |
 | `GET /deliveryAdvice/manager` | `GET /api/v1/delivery-advices/manager` | partial | Nest paginated vs legacy array |
 | `GET /deliveryAdvice/supplier` | `GET /api/v1/delivery-advices/supplier` | partial | Nest linked supplier/ownership vs legacy string |
 | `PUT /deliveryAdvice/:id` | `PUT /api/v1/delivery-advices/:id` | partial | Nest recomputes total and disallows reassignment via update schema; legacy unrestricted |
 | `DELETE /deliveryAdvice/:id` | `DELETE /api/v1/delivery-advices/:id` | partial | manager roles match, Nest hard delete but no service ownership check; legacy no ownership check |
-| `POST /payment` | `POST /api/v1/payments` | partial | Nest enums/Decimal, audit/notification, optional order; legacy free strings, no order FK |
+| `POST /payment` | `POST /api/v1/payments` | partial | Nest enums/Decimal, audit/notification, optional order; no role decorator on create (any authenticated role); legacy free strings, no order FK |
 | `GET /payment` | `GET /api/v1/payments` | partial | Nest paginated/status-filtered vs legacy array |
 | `GET /payment/manager` | `GET /api/v1/payments/manager` | partial | Nest paginated vs legacy array; Nest route has no role decorator (authenticated SUPPLIER can call it and receive own empty result if no payments) |
 | `GET /payment/:id` | `GET /api/v1/payments/:id` | partial | UUID; Nest includes manager/order; legacy Mongo ID |
@@ -95,3 +98,6 @@ literal strings; the legacy IDs are Mongo ObjectIds where validation applies.
   `{success:false,message}`; Nest has an error envelope, and its success
   interceptor can also return 201 for create operations, unlike legacy
   `res.json` defaults of 200.
+- Nest idempotency and WebSocket broadcasts are process-local; the former does
+  not hash request bodies or scope keys by user, and the latter has no handshake
+  authentication or recipient filtering. See [the audit](AUDIT_REPORT.md).

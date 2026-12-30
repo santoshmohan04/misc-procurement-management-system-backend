@@ -1,9 +1,12 @@
 # MongoDB to PostgreSQL reconciliation contract
 
-This is a proposed Phase 1 contract, **not an executed migration**. Current
+This is a proposed migration contract, **not an executed migration**. Current
 evidence: `scripts/migrate-mongo-to-postgres.ts`, legacy models
 in `migration-reference/models/`, and `prisma/schema.prisma`.
 No source/target database was accessed, migrated, seeded or modified.
+The script still has the issues below; the current checkout does not have a
+Prisma baseline migration. See [readiness](MIGRATION_READINESS.md) and the
+[audit](AUDIT_REPORT.md) for sequencing and other blockers.
 
 ## Required ETL fixes before relying on a report
 

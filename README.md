@@ -7,7 +7,8 @@ application remains under `migration-reference/` as historical reference code.
 ## Develop and run
 
 Use Node.js 24 (the declared dependency set supports Node 20.19+, 22.12+, or
-24+; the checkout was validated with Node 24) and npm. Start PostgreSQL 18
+24+; earlier verification used Node 24 and the current documentation cross-check
+used Node 22.22.3) and npm. Start PostgreSQL 18
 independently with an existing or native service. Docker/Compose is not
 required by this project workflow.
 
@@ -51,6 +52,8 @@ npm run prisma:validate
 ## Documentation
 
 - [Repository structure and cleanup](docs/REPOSITORY_STRUCTURE.md)
+- [Active architecture and runtime flows](docs/ARCHITECTURE.md)
+- [Current audit and pending work](docs/AUDIT_REPORT.md)
 - [Legacy API inventory](docs/LEGACY_API_INVENTORY.md)
 - [API parity matrix](docs/API_PARITY_MATRIX.md)
 - [Legacy functionality gaps](docs/LEGACY_FUNCTIONALITY_GAPS.md)
@@ -59,9 +62,10 @@ npm run prisma:validate
 - [MongoDB-to-PostgreSQL reconciliation contract](docs/MONGO_POSTGRES_RECONCILIATION.md)
 - [Client generation](docs/CLIENT_GENERATION.md)
 
-Historical material is retained as evidence: [architecture](docs/ARCHITECTURE.md),
-[codebase overview](docs/CODEBASE_OVERVIEW.md), and
-[audit report](docs/AUDIT_REPORT.md).
+The [restructuring report](docs/PHASE_1_REPOSITORY_RESTRUCTURING_REPORT.md)
+is retained as historical movement evidence; it is not a current readiness
+verdict. The redundant legacy overview and pre-move inspection were removed
+after cross-checking them against the current documentation and final report.
 
 ## License
 

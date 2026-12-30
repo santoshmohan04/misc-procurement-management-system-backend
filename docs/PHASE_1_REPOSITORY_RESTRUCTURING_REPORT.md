@@ -3,6 +3,14 @@
 Report date: 2026-12-28
 Scope: Move the active NestJS backend from `nestjs-backend/` to repository root and verify the resulting repository.
 
+This is the retained historical movement record. The separate pre-move
+inspection and redundant codebase overview were removed in the 2026-12-30
+cross-check; this report retains the complete movement mapping, and
+[the legacy inventory](LEGACY_API_INVENTORY.md) covers legacy behavior.
+See [the current audit](AUDIT_REPORT.md) and [readiness](MIGRATION_READINESS.md)
+for current validation and pending work. The historical eight-file formatting
+result and the earlier documentation-retention decision are not current claims.
+
 ## 1. Executive summary
 
 The repository root is the only active NestJS backend. Source, Prisma, scripts, tests, generated API types, OpenAPI, package configuration, and backend tooling are at root. The old `nestjs-backend/` directory has been removed. Its PostgreSQL 17 Compose example was retained unchanged at `docs/historical/backend-compose.postgres17.yml`. `migration-reference/` remains intact as the archived Express/Mongoose application.
@@ -223,7 +231,7 @@ No live PostgreSQL, MinIO, or Mailpit availability was verified. Tests use mocks
 
 ### Historical references
 
-Old nested paths remain only in historical documentation: `docs/ARCHITECTURE.md`, `docs/CODEBASE_OVERVIEW.md`, `docs/AUDIT_REPORT.md`, `docs/PHASE_1_REPOSITORY_INSPECTION.md`, and this report. No active configuration depends on them.
+At the time of this report, old nested paths remained only in historical documentation: `docs/ARCHITECTURE.md`, `docs/CODEBASE_OVERVIEW.md`, `docs/AUDIT_REPORT.md`, `docs/PHASE_1_REPOSITORY_INSPECTION.md`, and this report. The 2026-12-30 cross-check removed the overview and inspection and rewrote architecture/audit as current root documentation. No active configuration depends on these historical paths.
 
 ## 9. Final acceptance criteria
 
@@ -289,4 +297,4 @@ Final `git status --short --branch` after this review:
  M docs/REPOSITORY_STRUCTURE.md
 ```
 
-No document was deleted. No application source, package manifest, lockfile, Prisma schema, migration script, or legacy archive file changed during this crosscheck. README documentation links all resolve to present files. The active-code/config search for `nestjs-backend/` remains empty; historical report references are intentional.
+No document was deleted during that dated cross-check. No application source, package manifest, lockfile, Prisma schema, migration script, or legacy archive file changed during it. The 2026-12-30 review subsequently removed the redundant overview and pre-move inspection; README documentation links were updated accordingly. The active-code/config search for `nestjs-backend/` remains empty; historical report references are intentional.

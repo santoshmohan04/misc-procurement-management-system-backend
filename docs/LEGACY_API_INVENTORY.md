@@ -16,6 +16,10 @@ documented counterpart and exactly three missing legacy operations. The Nest
 count includes new routes and excludes the runtime-registered `/docs` and
 `/openapi.json`; the standalone `GET /` page is not one of the 45 API rows.
 This verifies route existence, not business behavior or live data parity.
+Current root OpenAPI has 46 operations/33 paths/14 schemas; controller declarations
+total 49 because public `/`, `/changelog` and `/auth-guide` are excluded from
+OpenAPI. Separate runtime registrations `/docs` and `/openapi.json` are
+development-only and not part of either count.
 
 `auth` means Bearer JWT checked by `middleware/auth.middleware.js`. `any`
 means any authenticated user, not an anonymous endpoint. `manager roles` means
@@ -56,7 +60,7 @@ means any authenticated user, not an anonymous endpoint. `manager roles` means
 | GET | `/orderNew/supplier` | any | `getOrdersNewSupplierController`: own supplier |
 | PUT | `/orderNew/:id` | all roles | `updateNewOrderController`: arbitrary data |
 | DELETE | `/orderNew/:id` | manager roles | `deleteNewOrderController`: hard delete |
-| POST | `/deliveryAdvice` | any | `saveDeliveryAdviceController`: supplied IDs, quantity and total |
+| POST | `/deliveryAdvice` | any | `saveDeliveryAdviceController`: supplied IDs, quantity and total; Nest counterpart defaults to order IDs but permits mismatched explicit overrides for non-supplier callers |
 | GET | `/deliveryAdvice` | all roles | `getAllDeliveryAdviceController`: unpaginated |
 | GET | `/deliveryAdvice/manager` | any | `getDeliveryAdviceforManagerController`: own manager |
 | GET | `/deliveryAdvice/supplier` | any | `getDeliveryAdviceforSupplierController`: own supplier |
