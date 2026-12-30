@@ -18,17 +18,12 @@ userRouter.post("/", celebrate({ body: SignupBodySchema }), saveUser);
 userRouter.post("/login", celebrate({ body: LoginBodySchema }), loginUser);
 userRouter.post("/refresh", refreshTokenController);
 userRouter.get("/me", authenticate, viewProfile);
-userRouter.get(
-  "/",
-  authenticate,
-  authorizeRoles("SITE_MANAGER", "SENIOR", "PROCUREMENT"),
-  getUsersController,
-);
+userRouter.get("/", authenticate, authorizeRoles("ADMIN"), getUsersController);
 userRouter.put("/:id", authenticate, updateUserController);
 userRouter.delete(
   "/:id",
   authenticate,
-  authorizeRoles("SITE_MANAGER", "SENIOR"),
+  authorizeRoles("ADMIN"),
   deleteUserController,
 );
 

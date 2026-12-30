@@ -83,7 +83,7 @@ Implemented in [auth.middleware.js](file:///d:/Misc%20Projects/misc-procurement-
 ### 2.4 Data Seeding & Health Check
 
 - **Health Check (`GET /`):** Renders [index.pug](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/views/index.pug) ("All systems up and running.").
-- **Seeding Scripts:** [seedUser.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/utils/seedUser.js) creates a test `SITE_MANAGER` (`admin@test.com`); [seedUiData.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/utils/seedUiData.js) (`yarn seed:ui`) populates sample users across all 4 roles, suppliers, products, orders, delivery advices, and payments.
+- **Seeding Script:** [seedUiData.js](file:///d:/Misc%20Projects/misc-procurement-management-system-backend/utils/seedUiData.js) (`yarn seed:ui`) populates sample users across all 4 roles, suppliers, products, orders, delivery advice, payments, bills, and terms.
 
 ---
 

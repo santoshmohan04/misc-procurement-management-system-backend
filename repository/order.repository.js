@@ -1,5 +1,6 @@
 import { Order } from "../models/index.js";
 import AppError from "../utils/appError.js";
+import { publicOrderPopulation } from "../utils/publicPopulation.js";
 
 export const createOrder = (data) =>
   Order.create(data)
@@ -12,8 +13,7 @@ export const createOrder = (data) =>
 
 export const getOrder = (orderId) =>
   Order.findById(orderId)
-    .populate("manager")
-    .populate("supplier")
+    .populate(publicOrderPopulation)
     .then((order) => {
       return Promise.resolve(order);
     })
@@ -23,8 +23,7 @@ export const getOrder = (orderId) =>
 
 export const getOrders = () =>
   Order.find()
-    .populate("manager")
-    .populate("supplier")
+    .populate(publicOrderPopulation)
     .then((orders) => {
       return Promise.resolve(orders);
     })

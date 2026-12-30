@@ -55,10 +55,26 @@ export const getUsersController = async (req, res) => {
 
 export const updateUserController = async (req, res) => {
   try {
+    if (req.user.role !== "ADMIN" && String(req.user._id) !== req.params.id) {
+      return res.status(403).json("Forbidden");
+    }
+    if (req.user.role !== "ADMIN") {
+      const allowed = [
+        "name",
+        "nic",
+        "email",
+        "mobile",
+        "department",
+        "siteName",
+      ];
+      if (Object.keys(req.body).some((key) => !allowed.includes(key))) {
+        return res.status(403).json("Forbidden");
+      }
+    }
     const user = await updateUserSrv(req.params.id, req.body);
-    res.json(Success(user, "Successfully user Updated."));
+    return res.json(Success(user, "Successfully user Updated."));
   } catch (err) {
-    res.status(err.status).json(err.message);
+    return res.status(err.status).json(err.message);
   }
 };
 

@@ -1,5 +1,6 @@
 import { Payment } from "../models/index.js";
 import AppError from "../utils/appError.js";
+import { managerPaymentFilter } from "../utils/paymentAccess.js";
 
 export const savePayment = (data) =>
   Payment.create(data)
@@ -7,20 +8,22 @@ export const savePayment = (data) =>
       return Promise.resolve(payment);
     })
     .catch((err) => {
+      if (err.status) throw err;
       throw new AppError(`Internal Server Error: ${err}`, 500);
     });
 
-export const getPayment = () =>
-  Payment.find({})
+export const getPayment = (filter = {}) =>
+  Payment.find(filter)
     .then((payment) => {
       return Promise.resolve(payment);
     })
     .catch((err) => {
+      if (err.status) throw err;
       throw new AppError(`Internal Server Error: ${err}`, 500);
     });
 
-export const getPaymentById = (id) =>
-  Payment.findById(id)
+export const getPaymentById = (filter) =>
+  Payment.findOne(filter)
     .then((payment) => {
       if (!payment) {
         throw new AppError("Payment Details not Found", 404);
@@ -28,11 +31,12 @@ export const getPaymentById = (id) =>
       return Promise.resolve(payment);
     })
     .catch((err) => {
+      if (err.status) throw err;
       throw new AppError(`Internal Server Error: ${err}`, 500);
     });
 
 export const getPaymentByManagerId = (managerID) =>
-  Payment.find(managerID)
+  Payment.find(managerPaymentFilter(managerID))
     .then((payment) => {
       if (!payment) {
         throw new AppError("Payment Details not Found", 404);
@@ -40,11 +44,12 @@ export const getPaymentByManagerId = (managerID) =>
       return Promise.resolve(payment);
     })
     .catch((err) => {
+      if (err.status) throw err;
       throw new AppError(`Internal Server Error: ${err}`, 500);
     });
 
-export const updatePayment = (id, data) =>
-  Payment.findByIdAndUpdate(id, data, { new: true })
+export const updatePayment = (filter, data) =>
+  Payment.findOneAndUpdate(filter, data, { new: true })
     .then((payment) => {
       if (!payment) {
         throw new AppError("Payment Details not Found", 404);
@@ -52,11 +57,12 @@ export const updatePayment = (id, data) =>
       return Promise.resolve(payment);
     })
     .catch((err) => {
+      if (err.status) throw err;
       throw new AppError(`Internal Server Error: ${err}`, 500);
     });
 
-export const deletePayment = (id) =>
-  Payment.findByIdAndDelete(id)
+export const deletePayment = (filter) =>
+  Payment.findOneAndDelete(filter)
     .then((payment) => {
       if (!payment) {
         throw new AppError("Payment Details not Found", 404);
