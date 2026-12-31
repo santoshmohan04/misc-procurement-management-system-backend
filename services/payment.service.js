@@ -8,6 +8,7 @@ import {
 } from "../repository/index.js";
 import AppError from "../utils/appError.js";
 import { paymentFilter } from "../utils/paymentAccess.js";
+import { safeFields } from "../utils/ownership.js";
 
 const scopedFilter = (user, id) => {
   const filter = paymentFilter(user, id);
@@ -61,8 +62,12 @@ export const getPaymentByManagerIdService = async (id) => {
 export const updatePaymentService = async (id, data, user) => {
   try {
     const filter = scopedFilter(user, id);
-    const safeData = { ...data };
-    delete safeData.managerID;
+    const safeData = safeFields(data, [
+      "paymentName",
+      "paymentType",
+      "paymentAmount",
+      "paymentStatus",
+    ]);
     const payment = await updatePayment(filter, safeData);
     return Promise.resolve(payment);
   } catch (err) {

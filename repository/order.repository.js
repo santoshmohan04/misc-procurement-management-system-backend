@@ -21,8 +21,8 @@ export const getOrder = (orderId) =>
       throw new AppError("Internal server error.", 500);
     });
 
-export const getOrders = () =>
-  Order.find()
+export const getOrders = (scope = {}) =>
+  Order.find(scope)
     .populate(publicOrderPopulation)
     .then((orders) => {
       return Promise.resolve(orders);

@@ -31,7 +31,7 @@ export const getUser = (data) =>
 
 export const getUsers = () =>
   User.find()
-    .select("_id name nic email mobile department role siteName")
+    .select("_id name nic email mobile department role siteName supplier")
     .then((users) => {
       return Promise.resolve(users);
     })

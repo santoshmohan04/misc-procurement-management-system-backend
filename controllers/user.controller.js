@@ -7,12 +7,24 @@ import {
   refreshTokenSrv,
   forgotPasswordSrv,
   resetPasswordSrv,
+  logoutSrv,
 } from "../services/index.js";
 import Success from "../utils/success.js";
 
+export const logoutController = async (req, res) => {
+  try {
+    await logoutSrv(req.user._id);
+    return res.json(Success(null, "Logged out."));
+  } catch (err) {
+    return res
+      .status(err.status || 500)
+      .json({ success: false, message: err.message });
+  }
+};
+
 export const saveUser = async (req, res) => {
   try {
-    const user = await save(req.body);
+    const user = await save(req.body, req.user);
     res.json(Success(user, "Successfully registered."));
   } catch (err) {
     res.status(err.status).json(err.message);
@@ -72,6 +84,12 @@ export const updateUserController = async (req, res) => {
       }
     }
     const user = await updateUserSrv(req.params.id, req.body);
+    if (user) {
+      const safe = user.toObject ? user.toObject() : { ...user };
+      delete safe.password;
+      delete safe.refreshToken;
+      return res.json(Success(safe, "Successfully user Updated."));
+    }
     return res.json(Success(user, "Successfully user Updated."));
   } catch (err) {
     return res.status(err.status).json(err.message);
@@ -81,9 +99,15 @@ export const updateUserController = async (req, res) => {
 export const deleteUserController = async (req, res) => {
   try {
     const user = await deleteUserSrv(req.params.id);
-    res.json(Success(user, "Successfully user Deleted."));
+    if (user) {
+      const safe = user.toObject ? user.toObject() : { ...user };
+      delete safe.password;
+      delete safe.refreshToken;
+      return res.json(Success(safe, "Successfully user Deleted."));
+    }
+    return res.json(Success(user, "Successfully user Deleted."));
   } catch (err) {
-    res.status(err.status).json(err.message);
+    return res.status(err.status).json(err.message);
   }
 };
 

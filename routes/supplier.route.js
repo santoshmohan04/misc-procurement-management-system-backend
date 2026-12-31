@@ -12,13 +12,14 @@ import {
   updateSupplier,
   deleteSupplier,
 } from "../controllers/index.js";
-import { authenticate } from "../middleware/auth.middleware.js";
+import { authenticate, authorizeRoles } from "../middleware/auth.middleware.js";
 
 const supplierRouter = Router();
 
 supplierRouter.post(
   "/",
   authenticate,
+  authorizeRoles("ADMIN"),
   celebrate({ body: CreateSupplierBodySchema }),
   createSupplier,
 );
@@ -35,6 +36,7 @@ supplierRouter.get("/", authenticate, getSuppliers);
 supplierRouter.put(
   "/:supplierId",
   authenticate,
+  authorizeRoles("ADMIN"),
   celebrate({ params: SupplierIdSchema, body: UpdateSupplierBodySchema }),
   updateSupplier,
 );
@@ -42,6 +44,7 @@ supplierRouter.put(
 supplierRouter.delete(
   "/:supplierId",
   authenticate,
+  authorizeRoles("ADMIN"),
   celebrate({ params: SupplierIdSchema }),
   deleteSupplier,
 );

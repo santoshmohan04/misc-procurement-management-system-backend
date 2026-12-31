@@ -11,7 +11,12 @@ import { authenticate, authorizeRoles } from "../middleware/auth.middleware.js";
 
 const paymentRouter = express.Router();
 
-paymentRouter.post("/", authenticate, savePaymentController);
+paymentRouter.post(
+  "/",
+  authenticate,
+  authorizeRoles("ADMIN", "SITE_MANAGER", "SENIOR", "PROCUREMENT"),
+  savePaymentController,
+);
 paymentRouter.put(
   "/:id",
   authenticate,

@@ -5,10 +5,19 @@ import {
   getAllDeliveryAdvice,
   getDeliveryAdviceforManager,
   getDeliveryAdviceforSupplier,
+  getNewOrder,
 } from "../repository/index.js";
 import AppError from "../utils/appError.js";
+import {
+  isReviewer,
+  requireOwned,
+  requireRole,
+  safeFields,
+  idOf,
+} from "../utils/ownership.js";
 
-export const saveDeliveryAdviceService = async (data) => {
+export const saveDeliveryAdviceService = async (data, user) => {
+  requireRole(user, ["ADMIN", "SITE_MANAGER", "SUPPLIER"]);
   const {
     orderID,
     deliveryItems,
@@ -21,16 +30,38 @@ export const saveDeliveryAdviceService = async (data) => {
     managerID,
   } = data;
   try {
+    safeFields(data, [
+      "orderID",
+      "deliveryItems",
+      "deliveredDate",
+      "quantity",
+      "description",
+      "supplierID",
+      "unitPrice",
+      "total",
+      "managerID",
+    ]);
+    const order = await getNewOrder(orderID);
+    if (!order) throw new AppError("Order not found.", 404);
+    if (user.role === "SUPPLIER") requireOwned(order, user, "supplier");
+    if (user.role === "SITE_MANAGER") requireOwned(order, user, "manager");
+    const owner = idOf(order.manager);
+    const assignedSupplier = idOf(order.supplier);
+    if (
+      (managerID && idOf(managerID) !== owner) ||
+      (supplierID && idOf(supplierID) !== assignedSupplier)
+    )
+      throw new AppError("Ownership does not match order.", 403);
     const deliveryAdvice = await createDeliveryAdvice({
       orderID,
       deliveryItems,
       deliveredDate,
       quantity,
       description,
-      supplierID,
+      supplierID: assignedSupplier,
       unitPrice,
       total,
-      managerID,
+      managerID: owner,
     });
     return Promise.resolve(deliveryAdvice);
   } catch (err) {
@@ -38,27 +69,50 @@ export const saveDeliveryAdviceService = async (data) => {
   }
 };
 
-export const updateDeliveryAdviceService = async (id, data) => {
+export const updateDeliveryAdviceService = async (id, data, user) => {
   try {
-    const delivery = await updateDeliveryAdvice(id, data);
+    const safe = safeFields(data, [
+      "deliveryItems",
+      "deliveredDate",
+      "quantity",
+      "description",
+      "unitPrice",
+      "total",
+    ]);
+    const delivery = await updateDeliveryAdvice(id, safe, user);
     return Promise.resolve(delivery);
   } catch (err) {
     throw new AppError(err.message, err.status);
   }
 };
 
-export const deleteDeliveryAdviceService = async (id) => {
+export const deleteDeliveryAdviceService = async (id, user) => {
   try {
-    const delivery = await deleteDeliveryAdvice(id);
+    const delivery = await deleteDeliveryAdvice(id, user);
     return Promise.resolve(delivery);
   } catch (err) {
     throw new AppError(err.message, err.status);
   }
 };
 
-export const getAllDeliveryAdviceService = async () => {
+export const getAllDeliveryAdviceService = async (user) => {
   try {
-    const delivery = await getAllDeliveryAdvice();
+    requireRole(user, [
+      "ADMIN",
+      "SITE_MANAGER",
+      "SENIOR",
+      "PROCUREMENT",
+      "PROCUREMENTSTAFF",
+      "SUPPLIER",
+    ]);
+    let scope = {};
+    if (!isReviewer(user)) {
+      scope =
+        user.role === "SITE_MANAGER"
+          ? { managerID: String(user._id) }
+          : { supplierID: String(user.supplier || "") };
+    }
+    const delivery = await getAllDeliveryAdvice(scope);
     return Promise.resolve(delivery);
   } catch (err) {
     throw new AppError(err.message, err.status);

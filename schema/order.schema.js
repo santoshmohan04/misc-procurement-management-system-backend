@@ -3,9 +3,13 @@ import { Joi } from "celebrate";
 export const CreateOrderBodySchema = Joi.object({
   orderType: Joi.string().required(),
   description: Joi.string().required(),
+  customerName: Joi.string().optional(),
+  totalAmount: Joi.number().min(0).optional(),
   items: Joi.array().items({
     productId: Joi.string().length(24).hex().required(),
-    qty: Joi.number().required(),
+    name: Joi.string().optional(),
+    price: Joi.number().min(0).optional(),
+    qty: Joi.number().integer().positive().required(),
   }),
   status: Joi.string().valid("PLACED").required(),
   requiredDate: Joi.date().required(),
@@ -20,9 +24,12 @@ export const OrderIdSchema = Joi.object({
 export const UpdateOrderBodySchema = Joi.object({
   orderType: Joi.string().optional(),
   description: Joi.string().optional(),
+  customerName: Joi.string().optional(),
   items: Joi.array().items({
     productId: Joi.string().length(24).hex().optional(),
     qty: Joi.number().optional(),
+    name: Joi.string().optional(),
+    price: Joi.number().min(0).optional(),
     available: Joi.string().valid("PENDING", "No", "YES").optional(),
     deliveredQuantity: Joi.number().optional(),
   }),

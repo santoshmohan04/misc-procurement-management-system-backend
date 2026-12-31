@@ -60,5 +60,5 @@ test("user list and authentication projection exclude credentials", () =>
   User.find = () => chain; User.findOne = () => chain;
   await getUser({ _id: 'm' }); await getUsers();
   assert.equal(selections[0], '-password -refreshToken');
-  assert.equal(selections[1], '_id name nic email mobile department role siteName');
+  assert.equal(selections[1], '_id name nic email mobile department role siteName supplier');
 `));

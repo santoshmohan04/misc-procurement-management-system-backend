@@ -49,7 +49,7 @@ export const getPaymentByManagerId = (managerID) =>
     });
 
 export const updatePayment = (filter, data) =>
-  Payment.findOneAndUpdate(filter, data, { new: true })
+  Payment.findOneAndUpdate(filter, { $set: data }, { new: true })
     .then((payment) => {
       if (!payment) {
         throw new AppError("Payment Details not Found", 404);

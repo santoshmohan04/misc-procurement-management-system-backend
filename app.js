@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import rateLimit from "express-rate-limit";
+import { validationHandler } from "./utils/validation.js";
 import { connect } from "./utils/dbConnect.js";
 
 import apiRouter from "./routes/index.js";
@@ -29,6 +30,8 @@ app.use(express.static("public"));
 
 app.use("/api", apiRouter);
 app.use("/api/v1", apiRouter);
+
+app.use(validationHandler);
 
 app.get("/", (req, res) => {
   res.render("index");
