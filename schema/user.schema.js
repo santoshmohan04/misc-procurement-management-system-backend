@@ -13,7 +13,15 @@ export const SignupBodySchema = Joi.object({
     .pattern(
       /^(((?=.*[a-z])(?=.*[A-Z]))|((?=.*[a-z])(?=.*[0-9]))|((?=.*[A-Z])(?=.*[0-9])))(?=.{6,})/,
     ),
-  role: Joi.string().valid("SITE_MANAGER", "PROCUREMENT", "SENIOR", "SUPPLIER"),
+  role: Joi.string().valid(
+    "SITE_MANAGER",
+    "PROCUREMENT",
+    "PROCUREMENTSTAFF",
+    "SENIOR",
+    "SUPPLIER",
+    "ADMIN",
+  ),
+  supplier: Joi.string().length(24).hex().optional(),
   siteName: Joi.when("role", {
     is: "SITE_MANAGER",
     then: Joi.string().required(),

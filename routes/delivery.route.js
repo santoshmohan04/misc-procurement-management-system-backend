@@ -13,30 +13,54 @@ import { authenticate, authorizeRoles } from "../middleware/auth.middleware.js";
 
 const orderNewRouter = express.Router();
 
-orderNewRouter.post("/", authenticate, saveOrderNewController);
+orderNewRouter.post(
+  "/",
+  authenticate,
+  authorizeRoles("SITE_MANAGER"),
+  saveOrderNewController,
+);
 orderNewRouter.post(
   "/bulk-update",
   authenticate,
-  authorizeRoles("SITE_MANAGER", "SENIOR", "PROCUREMENT"),
+  authorizeRoles(
+    "ADMIN",
+    "SITE_MANAGER",
+    "SENIOR",
+    "PROCUREMENT",
+    "PROCUREMENTSTAFF",
+  ),
   bulkUpdateOrdersController,
 );
 orderNewRouter.put(
   "/:id",
   authenticate,
-  authorizeRoles("SITE_MANAGER", "SENIOR", "PROCUREMENT", "SUPPLIER"),
+  authorizeRoles(
+    "ADMIN",
+    "SITE_MANAGER",
+    "SENIOR",
+    "PROCUREMENT",
+    "PROCUREMENTSTAFF",
+    "SUPPLIER",
+  ),
   updateNewOrderController,
 );
 orderNewRouter.delete(
   "/:id",
   authenticate,
-  authorizeRoles("SITE_MANAGER", "SENIOR", "PROCUREMENT"),
+  authorizeRoles("ADMIN", "SITE_MANAGER"),
   deleteNewOrderController,
 );
 orderNewRouter.get("/single/:id", authenticate, getSingleOrderController);
 orderNewRouter.get(
   "/",
   authenticate,
-  authorizeRoles("SITE_MANAGER", "SENIOR", "PROCUREMENT"),
+  authorizeRoles(
+    "ADMIN",
+    "SITE_MANAGER",
+    "SENIOR",
+    "PROCUREMENT",
+    "PROCUREMENTSTAFF",
+  ),
   getOrdersNewController,
 );
 orderNewRouter.get("/manager", authenticate, getOrdersNewManagerController);

@@ -17,10 +17,20 @@ export const authenticate = async (req, res, next) => {
   }
 };
 
+export const optionalAuthenticate = async (req, res, next) => {
+  if (!req.header("Authorization")) return next();
+  return authenticate(req, res, next);
+};
+
 export const authorizeRoles =
   (...roles) =>
   (req, res, next) => {
-    if (!req.user || !roles.includes(req.user.role)) {
+    if (
+      !req.user ||
+      !roles.includes(
+        req.user.role === "PROCUREMENTSTAFF" ? "PROCUREMENT" : req.user.role,
+      )
+    ) {
       return res.status(403).send("Forbidden");
     }
     return next();

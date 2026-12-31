@@ -37,7 +37,7 @@
 ├── models/             # Mongoose schema/model definitions
 ├── middleware/         # Auth & RBAC middleware (authenticate, authorizeRoles)
 ├── schema/             # Joi validation schemas (used via celebrate)
-├── utils/              # Helpers: dbConnect, AppError, Success, seedUser, seedUiData
+├── utils/              # Helpers: dbConnect, AppError, Success, seedUiData
 ├── views/              # Pug template (single landing page: "All systems up and running.")
 ├── public/             # Static assets (styles.css)
 └── test/               # Test folders: unit/, intergration/ (sic), functional/ (.gitkeep only)

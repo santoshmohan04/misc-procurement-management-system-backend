@@ -21,7 +21,7 @@ export const loginUser = (email) =>
 
 export const getUser = (data) =>
   User.findOne(data)
-    .select("-password")
+    .select("-password -refreshToken")
     .then((user) => {
       return Promise.resolve(user);
     })
@@ -31,6 +31,7 @@ export const getUser = (data) =>
 
 export const getUsers = () =>
   User.find()
+    .select("_id name nic email mobile department role siteName supplier")
     .then((users) => {
       return Promise.resolve(users);
     })

@@ -5,6 +5,8 @@ const { Schema } = mongoose;
 const OrderSchema = new Schema({
   orderType: String,
   description: String,
+  customerName: String,
+  totalAmount: Number,
   items: [
     {
       productId: {
@@ -12,6 +14,8 @@ const OrderSchema = new Schema({
         ref: "Product",
       },
       qty: Number,
+      name: String,
+      price: Number,
       available: {
         type: String,
         default: "PENDING",

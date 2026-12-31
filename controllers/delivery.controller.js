@@ -9,9 +9,11 @@ import {
   bulkUpdateOrdersService,
 } from "../services/index.js";
 import Success from "../utils/success.js";
+import { requireRole } from "../utils/ownership.js";
 
 export const saveOrderNewController = async (req, res) => {
   try {
+    requireRole(req.user, ["SITE_MANAGER"]);
     const managerID = req.user._id;
     const order = await saveOrderNewService(req.body, managerID);
     res.json(Success(order, " Successfully order Added."));
@@ -22,7 +24,11 @@ export const saveOrderNewController = async (req, res) => {
 
 export const updateNewOrderController = async (req, res) => {
   try {
-    const order = await updateOrderNewService(req.params.id, req.body);
+    const order = await updateOrderNewService(
+      req.params.id,
+      req.body,
+      req.user,
+    );
     res.json(Success(order, "Successfully order Updated."));
   } catch (err) {
     res.status(err.status).json(err.message);
@@ -31,7 +37,7 @@ export const updateNewOrderController = async (req, res) => {
 
 export const deleteNewOrderController = async (req, res) => {
   try {
-    const order = await deleteOrderNewService(req.params.id);
+    const order = await deleteOrderNewService(req.params.id, req.user);
     res.json(Success(order, "Successfully child Deleted."));
   } catch (err) {
     res.status(err.status).json(err.message);
@@ -46,7 +52,12 @@ export const getOrdersNewController = async (req, res) => {
       Math.max(1, parseInt(req.query.limit, 10) || 10),
     );
     const { search } = req.query;
-    const result = await getNewOrdersService({ page, limit, search });
+    const result = await getNewOrdersService({
+      page,
+      limit,
+      search,
+      user: req.user,
+    });
     res.json(Success(result, "Successfully orders fetched."));
   } catch (err) {
     res.status(err.status).json(err.message);
@@ -56,7 +67,7 @@ export const getOrdersNewController = async (req, res) => {
 export const getOrdersNewManagerController = async (req, res) => {
   try {
     const managerID = req.user._id;
-    const orders = await getNewOrderForManagerService(managerID);
+    const orders = await getNewOrderForManagerService(managerID, req.user);
     res.json(Success(orders, "Successfully orders fetched."));
   } catch (err) {
     res.status(err.status).json(err.message);
@@ -66,7 +77,7 @@ export const getOrdersNewManagerController = async (req, res) => {
 export const getOrdersNewSupplierController = async (req, res) => {
   try {
     const supplierID = req.user.supplier;
-    const orders = await getNewOrderForSupplierService(supplierID);
+    const orders = await getNewOrderForSupplierService(supplierID, req.user);
     res.json(Success(orders, "Successfully orders fetched."));
   } catch (err) {
     res.status(err.status).json(err.message);
@@ -75,7 +86,7 @@ export const getOrdersNewSupplierController = async (req, res) => {
 
 export const getSingleOrderController = async (req, res) => {
   try {
-    const order = await getSingleOrderService(req.params.id);
+    const order = await getSingleOrderService(req.params.id, req.user);
     res.json(Success(order, "Successfully orders fetched."));
   } catch (err) {
     res.status(err.status).json(err.message);
@@ -90,7 +101,7 @@ export const bulkUpdateOrdersController = async (req, res) => {
         .status(400)
         .json("ids (array) and update (object) are required.");
     }
-    const result = await bulkUpdateOrdersService(ids, update);
+    const result = await bulkUpdateOrdersService(ids, update, req.user);
     return res.json(Success(result, "Successfully bulk updated orders."));
   } catch (err) {
     return res.status(err.status).json(err.message);

@@ -1,5 +1,6 @@
 import { Order } from "../models/index.js";
 import AppError from "../utils/appError.js";
+import { publicOrderPopulation } from "../utils/publicPopulation.js";
 
 export const createNewOrder = (data) =>
   Order.create(data)
@@ -12,8 +13,7 @@ export const createNewOrder = (data) =>
 
 export const getNewOrdersForManager = (id) =>
   Order.find({ manager: id })
-    .populate("manager")
-    .populate("supplier")
+    .populate(publicOrderPopulation)
     .then((orders) => {
       return Promise.resolve(orders);
     })
@@ -23,8 +23,7 @@ export const getNewOrdersForManager = (id) =>
 
 export const getNewOrdersForSupplier = (id) =>
   Order.find({ supplier: id })
-    .populate("manager")
-    .populate("supplier")
+    .populate(publicOrderPopulation)
     .then((orders) => {
       return Promise.resolve(orders);
     })
@@ -32,7 +31,12 @@ export const getNewOrdersForSupplier = (id) =>
       throw new AppError("Internal server error.", 500);
     });
 
-export const getNewOrders = async ({ page = 1, limit = 10, search } = {}) => {
+export const getNewOrders = async ({
+  page = 1,
+  limit = 10,
+  search,
+  scope = {},
+} = {}) => {
   try {
     const sanitizedSearch =
       search && typeof search === "string"
@@ -42,15 +46,11 @@ export const getNewOrders = async ({ page = 1, limit = 10, search } = {}) => {
             .slice(0, 200)
         : null;
     const query = sanitizedSearch
-      ? { $text: { $search: sanitizedSearch } }
-      : {};
+      ? { ...scope, $text: { $search: sanitizedSearch } }
+      : scope;
     const skip = (page - 1) * limit;
     const [orders, total] = await Promise.all([
-      Order.find(query)
-        .populate("manager")
-        .populate("supplier")
-        .skip(skip)
-        .limit(limit),
+      Order.find(query).populate(publicOrderPopulation).skip(skip).limit(limit),
       Order.countDocuments(query),
     ]);
     return Promise.resolve({
@@ -67,8 +67,7 @@ export const getNewOrders = async ({ page = 1, limit = 10, search } = {}) => {
 
 export const getNewOrder = (id) =>
   Order.findById(id)
-    .populate("manager")
-    .populate("supplier")
+    .populate(publicOrderPopulation)
     .then((order) => {
       return Promise.resolve(order);
     })

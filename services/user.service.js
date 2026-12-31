@@ -12,8 +12,23 @@ import {
 } from "../repository/index.js";
 import AppError from "../utils/appError.js";
 
-export const save = async (data) => {
+export const logoutSrv = async (id) => updateUser(id, { refreshToken: null });
+
+export const save = async (data, actor) => {
   try {
+    const privileged = ["ADMIN", "SENIOR", "PROCUREMENT", "PROCUREMENTSTAFF"];
+    if (privileged.includes(data?.role) && actor?.role !== "ADMIN")
+      throw new AppError(
+        "Privileged roles require administrator provisioning.",
+        403,
+      );
+    if (data?.role === "ADMIN" && actor?.role !== "ADMIN")
+      throw new AppError("Forbidden", 403);
+    if (data?.supplier && actor?.role !== "ADMIN")
+      throw new AppError(
+        "Supplier association requires administrator provisioning.",
+        403,
+      );
     const exUser = await getUser({ email: data?.email });
     if (exUser) {
       throw new AppError("User already exists.", 400);
@@ -102,7 +117,13 @@ export const refreshTokenSrv = async (refreshToken) => {
     const token = jwt.sign({ _id: storedUser._id }, process.env.JWT_SECRET, {
       expiresIn: "1h",
     });
-    return Promise.resolve({ token });
+    const replacement = jwt.sign(
+      { _id: storedUser._id, jti: crypto.randomUUID() },
+      process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET,
+      { expiresIn: "7d" },
+    );
+    await updateUser(storedUser._id, { refreshToken: replacement });
+    return Promise.resolve({ token, refreshToken: replacement });
   } catch (err) {
     if (err.status) throw err;
     throw new AppError("Invalid or expired refresh token.", 401);

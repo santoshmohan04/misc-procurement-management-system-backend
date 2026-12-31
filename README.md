@@ -35,10 +35,28 @@ Or run in production mode:
 yarn start
 ```
 
-Optional: seed sample data for UI testing:
+Optional: seed sample data for UI testing (requires `MONGODB_URI`):
 
 ```bash
 yarn seed:ui
+```
+
+The seed creates 30 users per role, 30 suppliers, 30 products per supplier, and
+30 orders, delivery advice notes, and payments per manager. It also seeds 60
+bills and 60 terms (legacy models). Supplier accounts are linked to suppliers;
+orders, products, and delivery advice reference the same supplier. Seeded
+records are refreshed on reruns without changing their IDs; only records in the
+`UI` seed namespace are replaced. The default sample login password is
+`Password@123`; set `UI_SEED_PASSWORD` to override it. Sample login emails are
+`uiseed.site_manager.1@example.com`, `uiseed.senior.1@example.com`,
+`uiseed.procurement.1@example.com`, and `uiseed.supplier.1@example.com`; replace
+the `1` with any number from `1` to `30` for each role. Payments also get unique
+seed invoice identifiers for databases with an existing unique `invoice` index.
+To validate the generated data and counts without connecting to or modifying
+MongoDB:
+
+```bash
+yarn seed:ui --dry-run
 ```
 
 Run tests / lint / format checks:

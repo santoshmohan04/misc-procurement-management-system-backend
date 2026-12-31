@@ -13,6 +13,28 @@ import {
 } from "../controllers/user.controller.js";
 
 const apiRouter = express.Router();
+apiRouter.use((req, res, next) => {
+  const match = req.path.match(
+    /^\/(?:orderNew\/single\/|orderNew\/|order\/|supplier\/|product\/|deliveryAdvice\/|payment\/|user\/)([^/]+)\/?$/,
+  );
+  if (
+    match &&
+    ![
+      "manager",
+      "supplier",
+      "bulk-update",
+      "login",
+      "refresh",
+      "logout",
+      "me",
+    ].includes(match[1]) &&
+    !/^[a-f\d]{24}$/i.test(match[1])
+  )
+    return res
+      .status(400)
+      .json({ success: false, message: "Invalid record ID." });
+  return next();
+});
 apiRouter.post("/forgot-password", forgotPasswordController);
 apiRouter.post("/reset-password", resetPasswordController);
 apiRouter.use("/user", userRouter);

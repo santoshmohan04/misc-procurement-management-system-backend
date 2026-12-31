@@ -20,7 +20,7 @@ export const savePaymentController = async (req, res) => {
 
 export const getPaymentController = async (req, res) => {
   try {
-    const payment = await getPaymentService();
+    const payment = await getPaymentService(req.user);
     res.json(Success(payment, "Fetched Payment Details"));
   } catch (err) {
     res.status(err.status).json(err.message);
@@ -30,7 +30,7 @@ export const getPaymentController = async (req, res) => {
 export const getPaymentByIdController = async (req, res) => {
   try {
     const paymentId = req.params.id;
-    const payment = await getPaymentByIdService(paymentId);
+    const payment = await getPaymentByIdService(paymentId, req.user);
     res.json(Success(payment, "Fetched Payment Details"));
   } catch (err) {
     res.status(err.status).json(err.message);
@@ -49,7 +49,11 @@ export const getPaymentByManagerIdController = async (req, res) => {
 
 export const updatePaymentController = async (req, res) => {
   try {
-    const payment = await updatePaymentService(req.params.id, req.body);
+    const payment = await updatePaymentService(
+      req.params.id,
+      req.body,
+      req.user,
+    );
     res.json(Success(payment, "Successfully Payment Details Updated."));
   } catch (err) {
     res.status(err.status).json(err.message);
@@ -58,7 +62,7 @@ export const updatePaymentController = async (req, res) => {
 
 export const deletePaymentController = async (req, res) => {
   try {
-    const payment = await deletePaymentService(req.params.id);
+    const payment = await deletePaymentService(req.params.id, req.user);
     res.json(Success(payment, "Successfully Payment Detail Deleted."));
   } catch (err) {
     res.status(err.status).json(err.message);

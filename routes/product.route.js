@@ -14,13 +14,13 @@ productRouter.post("/", authenticate, saveProductController);
 productRouter.put(
   "/:id",
   authenticate,
-  authorizeRoles("SITE_MANAGER", "SENIOR", "PROCUREMENT", "SUPPLIER"),
+  authorizeRoles("ADMIN", "SUPPLIER"),
   updateProductController,
 );
 productRouter.delete(
   "/:id",
   authenticate,
-  authorizeRoles("SITE_MANAGER", "SENIOR", "PROCUREMENT", "SUPPLIER"),
+  authorizeRoles("ADMIN", "SUPPLIER"),
   deleteProductController,
 );
 productRouter.get("/", authenticate, getProductController);
